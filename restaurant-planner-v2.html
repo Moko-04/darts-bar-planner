@@ -223,11 +223,21 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
 .swr{display:inline-flex;gap:3px;align-items:center;margin:0 6px 0 2px}
 .swr i{width:19px;height:19px;border-radius:50%;display:inline-block;cursor:pointer;border:2px solid rgba(0,0,0,.12)}
 .swr i.on{border-color:var(--accent);box-shadow:0 0 0 2px rgba(31,111,92,.25)}
-@media print{header,.steps,.nav,.noprint,.tb,#selbar,.p3d-bar{display:none}body{background:#fff}.block,.card{break-inside:avoid;box-shadow:none}}
+@media print{header,.steps,.nav,.noprint,.tb,#selbar,.p3d-bar{display:none}body{background:#fff}.block,.card{break-inside:avoid;box-shadow:none}
+  body.cmp-print>.wrap{display:none!important}
+  body.cmp-print #cmpOv{display:block!important;position:static!important;background:#fff!important;padding:0!important;overflow:visible!important}
+  body.cmp-print #cmpCard{border:none!important;box-shadow:none!important;padding:0!important}}
 </style>
 </head>
 <body>
 <header>
+  <div id="hdrBack" class="hide noprint" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:-2px 0 10px;padding-bottom:10px;border-bottom:1px solid var(--line)">
+    <button class="btn sm ghost" id="backHomeB" title="物件の一覧に戻ります（編集内容は自動保存されます）">← トップ画面へ戻る</button>
+    <b id="hdrProj" style="font-size:13px"></b>
+    <span style="font-size:11.5px;color:var(--sub)">を編集中（自動保存されます）</span>
+    <span style="flex:1"></span>
+    <button class="btn sm ghost" id="cmpOpenB" title="保存済みの造作案を並べて比較します">⊞ 案を見比べる</button>
+  </div>
   <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap">
     <div style="flex:1;min-width:220px">
       <h1>店舗造作作成ソフト <span style="font-size:11px;background:var(--accent);color:#fff;border-radius:5px;padding:2px 7px;vertical-align:2px">v2</span>
@@ -266,6 +276,7 @@ td.num{text-align:right;font-variant-numeric:tabular-nums}
       <button class="btn sm ghost" id="newProjB">＋ 新規物件</button>
       <button class="btn sm ghost" id="homeLoadB">📂 保存ファイルを開く</button>
       <input type="file" id="homeIn" accept=".json" hidden>
+      <button class="btn sm ghost" id="cmpHomeB" title="保存済みの造作案を並べて比較します">⊞ 案を見比べる</button>
       <span id="homeLoadSt" style="font-size:11.5px;color:var(--sub)">書き出したJSONファイルは、新しい物件として追加されます</span>
     </div>
     <div id="projLib" class="hide" style="margin:6px 0 20px;padding:14px 16px;background:#faf9f8;border:1px solid var(--line);border-radius:12px">
@@ -743,6 +754,8 @@ const SECS=['s2','s4'];
 function goto(n){
   S.step=n;SECS.forEach((id,i)=>$(id).classList.toggle('hide',i+1!==n));
   renderSteps();window.scrollTo({top:0,behavior:'smooth'});
+  if($('hdrBack')){$('hdrBack').classList.toggle('hide',n!==2);
+    $('hdrProj').textContent=S.projName||'（無題の物件）'}
   if(n===1){renderProjLib();if(typeof renderCloudLib==='function')renderCloudLib()}
   if(n===2){sizeCanvases();fitView();renderEd();render3D();updateAll();}
 }
@@ -1268,8 +1281,9 @@ function drawLabel(ctx,wx,wy,text,col,size){
   ctx.font=`700 ${size||12}px sans-serif`;ctx.textAlign='center';ctx.textBaseline='middle';
   ctx.fillStyle=col||'#555';ctx.fillText(text,p.x,p.y);ctx.restore();
 }
+let RT=null;   // 見比べ用サムネイルを描くとき、一時的に描画先キャンバスを差し替える
 function renderEd(){
-  const c=$('ed');if(!c.width)return;
+  const c=RT||$('ed');if(!c.width)return;
   const ctx=c.getContext('2d'),r=window.devicePixelRatio||1;
   const cw=c.width/r,ch=c.height/r,z=view.z;
   const st_=S.style||STYLES[0],cc=st_.c;
@@ -2103,7 +2117,8 @@ function autosave(now){
 }
 window.addEventListener('beforeunload',()=>autosave(true));
 document.addEventListener('visibilitychange',()=>{if(document.hidden)autosave(true)});
-$('projName').onchange=e=>{S.projName=e.target.value.trim()||'物件';autosave()};
+$('projName').onchange=e=>{S.projName=e.target.value.trim()||'物件';autosave();
+  if($('hdrProj'))$('hdrProj').textContent=S.projName};
 async function restoreProject(d,id){
   S.genre=GENRES.find(g=>g.id===d.genre)||S.genre;
   S.style=STYLES.find(s=>s.id===d.style)||S.style;
@@ -2980,6 +2995,232 @@ window.addEventListener('cloud-ready',()=>{
   openShareFromHash();
 });
 if(window.Cloud){Cloud.onUser(cloudUI);openShareFromHash()}else cloudUI(null);
+
+/* ================= 造作案の見比べ ================= */
+const esc=v=>String(v==null?'':v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let cmpSel=new Set(), cmpBuilt=false;
+const cmpBgCache=new Map();
+
+function planOf(id){try{return JSON.parse(localStorage.getItem('dartsPlanner.proj.'+id))}catch(e){return null}}
+
+/* 保存データ1件ぶんの指標をまとめて出す（S を一時的に差し替えて computeBiz を使う） */
+function planStats(d){
+  const items=(d.items||[]).filter(i=>CAT[i.type]);
+  const room=d.room||{W:0,D:0,ceil:2.7};
+  const seats=items.reduce((a,i)=>a+seatsOf(i),0);
+  const poker=items.filter(i=>i.type==='poker'||i.type==='poker10');
+  const pokerSeats=poker.reduce((a,i)=>a+seatsOf(i),0);
+  const darts=items.filter(i=>i.type==='dart').length;
+  const kitIt=items.filter(i=>i.type==='kitchen');
+  const kitMin=kitIt.length?Math.min(...kitIt.map(i=>Math.min(i.w,i.h))):0;
+  const area=room.W*room.D/1e6;
+  const kitA=kitIt.reduce((a,i)=>a+i.w*i.h/1e6,0);
+  const stoA=items.filter(i=>i.type==='storage'||i.type==='wc').reduce((a,i)=>a+i.w*i.h/1e6,0);
+  const per=seats?(area-kitA-stoA)/seats:0;
+  const keep=S.biz;
+  S.biz=Object.assign({},d.biz||{});
+  BIZF.forEach(([k,,,def])=>{if(S.biz[k]===undefined||S.biz[k]===null)S.biz[k]=def});
+  // 月商を手入力していない案は、その案の席数から試算し直す（編集画面と同じ計算）
+  if(!S.biz.salesManual)S.biz.monthlySales=Math.round(seats*.7*(+S.biz.turns||0)*(+S.biz.price||0)*30);
+  let biz;try{biz=computeBiz(seats)}catch(e){biz={}}
+  S.biz=keep;
+  return{items,room,seats,pokerSeats,pokerTables:poker.length,dartsSeats:seats-pokerSeats,
+         darts,kitMin,area,per,biz};
+}
+
+/* 保存データを、指定したキャンバスに平面図として描く（本編集画面と同じ描画を使う） */
+async function renderPlanTo(cv,d,hpx){
+  const r=window.devicePixelRatio||1;
+  const cw=cv.clientWidth||320, ch=hpx||360;
+  cv.style.height=ch+'px';cv.width=Math.max(1,Math.round(cw*r));cv.height=Math.round(ch*r);
+  let img=null;
+  if(d.bg&&d.bg.png){
+    if(cmpBgCache.has(d.bg.png))img=cmpBgCache.get(d.bg.png);
+    else{img=new Image();await new Promise(ok=>{img.onload=ok;img.onerror=ok;img.src=d.bg.png});
+         cmpBgCache.set(d.bg.png,img)}
+  }
+  const keep={items:S.items,room:S.room,bg:S.bg,style:S.style,sels:S.sels,meas:S.meas,guides:S.guides};
+  const kv={x:view.x,y:view.y,z:view.z},kf=flash;
+  S.items=d.items||[];S.room=d.room||keep.room;
+  S.style=STYLES.find(x=>x.id===d.style)||keep.style;
+  S.bg=img?{img,mmPerPx:d.bg.mmPerPx,origin:d.bg.origin,visible:true,opacity:d.bg.opacity||.55}:null;
+  S.sels=[];S.meas=[];S.guides=[];flash=null;
+  view.z=Math.min(cw/(S.room.W+1600),ch/(S.room.D+1600));
+  view.x=-(cw/view.z-S.room.W)/2;view.y=-(ch/view.z-S.room.D)/2;
+  RT=cv;
+  try{renderEd()}catch(e){}
+  finally{RT=null;Object.assign(S,keep);Object.assign(view,kv);flash=kf}
+}
+
+const CMP_ROWS=[
+ {k:'seats',      l:'総席数',              u:'席',  best:'max'},
+ {k:'dartsSeats', l:'　うちダーツ側',       u:'席',  best:'max'},
+ {k:'pokerSeats', l:'　うちポーカー台',     u:'席',  best:'max', sub:s=>s.pokerTables?'<span style="color:var(--sub);font-size:11px">（'+s.pokerTables+'台）</span>':''},
+ {k:'darts',      l:'ダーツレーン',         u:'面',  best:'max'},
+ {k:'per',        l:'1席あたり面積',        u:'㎡',  fix:2, best:'max', note:'広いほどゆったり'},
+ {k:'kitMin',     l:'カウンター内 最小幅',   u:'mm', best:'max', note:'基本800'},
+ {k:'area',       l:'売場面積',            u:'㎡',  fix:1},
+ {sec:'収支（各案に入力された数字で計算しています）'},
+ {k:'sales',      l:'想定月商',            u:'万円', best:'max'},
+ {k:'op',         l:'営業利益（月）',       u:'万円', best:'max'},
+ {k:'be',         l:'損益分岐点 月商',      u:'万円', best:'min'},
+ {k:'safety',     l:'安全余裕率',          u:'%',   fix:1, best:'max'},
+ {k:'init',       l:'初期投資',            u:'万円', best:'min'},
+ {k:'rec',        l:'投資回収',            u:'ヶ月', fix:1, best:'min'}
+];
+function cmpVal(s,k){
+  const b=s.biz||{};
+  if(k==='sales')return b.sales/1e4;
+  if(k==='op')return b.operatingProfit/1e4;
+  if(k==='be')return b.beSales/1e4;
+  if(k==='safety')return b.safety*100;
+  if(k==='init')return b.totalInitial/1e4;
+  if(k==='rec')return b.recoveryMonths;
+  return s[k];
+}
+function cmpFmt(v,row){
+  if(v===null||v===undefined||!isFinite(v))return '—';
+  if(row.fix!==undefined)return v.toFixed(row.fix);
+  return Math.round(v).toLocaleString();
+}
+function cmpTable(plans){
+  let h='<div style="overflow-x:auto"><table style="min-width:520px"><tr><th style="min-width:170px">項目</th>'+
+    plans.map(p=>'<th class="num" style="text-align:right">'+esc(p.d.name||'物件')+'</th>').join('')+'</tr>';
+  CMP_ROWS.forEach(row=>{
+    if(row.sec){h+='<tr><td colspan="'+(plans.length+1)+'" style="background:#faf9f8;font-weight:700;font-size:11.5px;color:var(--sub)">'+row.sec+'</td></tr>';return}
+    const vals=plans.map(p=>cmpVal(p.s,row.k));
+    const fin=vals.filter(v=>v!==null&&v!==undefined&&isFinite(v));
+    let best=null;
+    if(row.best&&fin.length>1){
+      const b=row.best==='max'?Math.max(...fin):Math.min(...fin);
+      if(fin.some(v=>v!==b))best=b;           // 全案同じ値ならハイライトしない
+    }
+    h+='<tr><td>'+row.l+(row.note?' <span style="color:var(--sub);font-size:11px">'+row.note+'</span>':'')+'</td>'+
+      vals.map((v,i)=>{
+        const on=best!==null&&v===best;
+        return '<td class="num"'+(on?' style="color:var(--accent);font-weight:700"':'')+'>'+
+          cmpFmt(v,row)+'<span style="color:var(--sub);font-size:11px"> '+row.u+'</span>'+
+          (row.sub?row.sub(plans[i].s):'')+'</td>';
+      }).join('')+'</tr>';
+  });
+  return h+'</table></div>';
+}
+function cmpFurn(plans){
+  const types=[];
+  plans.forEach(p=>p.s.items.forEach(i=>{if(!types.includes(i.type))types.push(i.type)}));
+  if(!types.length)return '';
+  let h='<h4 style="margin:22px 0 8px;font-size:13px">什器の内訳</h4>'+
+    '<div style="overflow-x:auto"><table style="min-width:520px"><tr><th style="min-width:170px">品目</th>'+
+    plans.map(p=>'<th class="num">'+esc(p.d.name||'物件')+'</th>').join('')+'</tr>';
+  types.forEach(t=>{
+    const c=plans.map(p=>p.s.items.filter(i=>i.type===t).length);
+    const diff=c.some(v=>v!==c[0]);
+    h+='<tr><td'+(diff?' style="font-weight:700"':'')+'>'+esc(CAT[t].s)+'</td>'+
+      c.map(v=>'<td class="num"'+(diff?' style="color:var(--accent);font-weight:700"':'')+'>'+(v||'—')+'</td>').join('')+'</tr>';
+  });
+  return h+'</table></div><p style="font-size:11.5px;color:var(--sub);margin:8px 0 0">太字・緑の行は、案によって数が違う什器です。</p>';
+}
+
+function cmpEl(){
+  if(cmpBuilt)return $('cmpOv');
+  const d=document.createElement('div');
+  d.id='cmpOv';d.className='hide';
+  d.style.cssText='position:fixed;inset:0;z-index:60;background:rgba(24,21,26,.55);overflow:auto;padding:20px';
+  d.innerHTML=
+    '<div id="cmpCard" style="max-width:1400px;margin:0 auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px 22px 26px">'+
+      '<div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:10px">'+
+        '<h3 style="margin:0;font-size:16px">⊞ 造作案の見比べ</h3>'+
+        '<span style="font-size:11.5px;color:var(--sub)">見比べたい案を2〜4つ選んでください。数字が<b style="color:var(--accent)">緑</b>の案が、その項目でいちばん良い値です。</span>'+
+        '<span style="flex:1"></span>'+
+        '<button class="btn sm ghost noprint" id="cmpPrintB">🖨 印刷 / PDF</button>'+
+        '<button class="btn sm ghost noprint" id="cmpCloseB">✕ 閉じる</button>'+
+      '</div>'+
+      '<div id="cmpPick" class="noprint" style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px"></div>'+
+      '<div id="cmpBody"></div>'+
+    '</div>';
+  document.body.appendChild(d);cmpBuilt=true;
+  $('cmpCloseB').onclick=closeCmp;
+  d.addEventListener('click',e=>{if(e.target===d)closeCmp()});
+  $('cmpPrintB').onclick=()=>{
+    document.body.classList.add('cmp-print');
+    window.print();
+    setTimeout(()=>document.body.classList.remove('cmp-print'),500);
+  };
+  $('cmpPick').onchange=e=>{
+    const id=e.target.dataset.pid;if(!id)return;
+    if(e.target.checked){
+      if(cmpSel.size>=4){e.target.checked=false;alert('一度に見比べられるのは4案までです');return}
+      cmpSel.add(id);
+    }else cmpSel.delete(id);
+    renderCmp();
+  };
+  return d;
+}
+function closeCmp(){if(cmpBuilt)$('cmpOv').classList.add('hide');document.body.style.overflow=''}
+function renderCmpPick(){
+  $('cmpPick').innerHTML=lsIndex().map(p=>{
+    const dt=new Date(p.up),ds=(dt.getMonth()+1)+'/'+dt.getDate();
+    const on=cmpSel.has(p.id);
+    return '<label style="display:inline-flex;align-items:center;gap:7px;border:1.5px solid '+(on?'var(--accent)':'var(--line)')+
+      ';background:'+(on?'var(--accent-w)':'#fff')+';border-radius:20px;padding:5px 13px;font-size:12.5px;cursor:pointer">'+
+      '<input type="checkbox" data-pid="'+p.id+'"'+(on?' checked':'')+' style="width:15px;height:15px;accent-color:var(--accent)">'+
+      '<b>'+esc(p.name)+'</b><span style="color:var(--sub);font-size:11px">'+ds+'・'+(p.seats||0)+'席</span></label>';
+  }).join('');
+}
+async function renderCmp(){
+  renderCmpPick();
+  const body=$('cmpBody');
+  const ids=lsIndex().map(p=>p.id).filter(id=>cmpSel.has(id));
+  if(ids.length<2){
+    body.innerHTML='<p style="font-size:13px;color:var(--sub)">2案以上を選ぶと、図面と数値を並べて比較できます。</p>';return;
+  }
+  const plans=ids.map(id=>{const d=planOf(id);return d?{id,d,s:planStats(d)}:null}).filter(Boolean);
+  const n=plans.length;
+  body.innerHTML=
+    '<div style="display:grid;grid-template-columns:repeat('+n+',1fr);gap:14px;margin-bottom:18px">'+
+    plans.map(p=>
+      '<div style="border:1px solid var(--line);border-radius:12px;overflow:hidden;background:#fff">'+
+        '<div style="padding:8px 12px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px">'+
+          '<b style="font-size:13px">'+esc(p.d.name||'物件')+'</b><span style="flex:1"></span>'+
+          '<button class="btn sm ghost noprint" data-open2="'+p.id+'" style="font-size:11px;padding:3px 9px">この案を開く</button>'+
+        '</div>'+
+        '<canvas data-cv="'+p.id+'" style="display:block;width:100%"></canvas>'+
+        '<div style="padding:7px 12px;font-size:11.5px;color:var(--sub)">'+
+          p.s.seats+'席（ダーツ側 '+p.s.dartsSeats+' / ポーカー '+p.s.pokerSeats+'）・ダーツ '+p.s.darts+'面・'+
+          (p.s.room.W/1000).toFixed(1)+'×'+(p.s.room.D/1000).toFixed(1)+'m</div>'+
+      '</div>').join('')+'</div>'+
+    cmpTable(plans)+cmpFurn(plans);
+  body.querySelectorAll('[data-open2]').forEach(b=>{
+    b.onclick=async()=>{const d=planOf(b.dataset.open2);if(!d)return;closeCmp();await restoreProject(d,b.dataset.open2)};
+  });
+  for(const p of plans){
+    const cv=body.querySelector('[data-cv="'+p.id+'"]');
+    if(cv)await renderPlanTo(cv,p.d,n>=3?320:380);
+  }
+}
+function openCmp(){
+  if(S.projId)autosave(true);
+  const ix=lsIndex();
+  if(ix.length<2){
+    alert('見比べるには、保存された物件が2件以上必要です。\n\n同じ物件で案を比べたいときは、編集画面の「📋 名前を付けて別保存」で「◯◯ A案」「◯◯ B案」のように複製してから、レイアウトを変えてみてください。');
+    return;
+  }
+  cmpEl();
+  cmpSel=new Set();
+  if(S.projId&&ix.some(p=>p.id===S.projId))cmpSel.add(S.projId);
+  for(const p of ix){if(cmpSel.size>=2)break;cmpSel.add(p.id)}
+  $('cmpOv').classList.remove('hide');
+  document.body.style.overflow='hidden';
+  renderCmp();
+}
+$('backHomeB').onclick=()=>{if(S.projId)autosave(true);goto(1)};
+$('cmpOpenB').onclick=openCmp;
+$('cmpHomeB').onclick=openCmp;
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'&&cmpBuilt&&!$('cmpOv').classList.contains('hide')){closeCmp();e.stopPropagation()}
+},true);
+window.addEventListener('resize',()=>{if(cmpBuilt&&!$('cmpOv').classList.contains('hide'))renderCmp()});
+
 
 renderSteps();
 renderProjLib();
