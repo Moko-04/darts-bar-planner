@@ -604,7 +604,7 @@ const CAT={
  /* まとめて配置するセット。set の各要素は、セット中心からの相対位置(dx,dy) */
  counterSet:{n:'カウンターセット（カウンター＋冷蔵・冷蔵＋カウンター内800＋冷蔵・冷蔵）',s:'カウンターセット',
    w:4800,h:2600,setOf:[
-     {type:'counter', dx:0,     dy:-1000, w:4800,h:600},  // 客側のカウンター
+     {type:'counter', dx:0,     dy:-1000, w:4800,h:600, rot:180}, // 客側のカウンター（椅子が外側に来るよう180°）
      {type:'fridge2', dx:-1800, dy:-400,  w:1200,h:600},  // カウンター側の冷蔵・冷蔵
      {type:'kitchen', dx:0,     dy:300,   w:4800,h:800},  // カウンター内（通路800）
      {type:'fridge2', dx:-1800, dy:1000,  w:1200,h:600}   // バックバー側の冷蔵・冷蔵
@@ -1948,7 +1948,7 @@ function addItem(t){
     const cy0=clamp(Math.round(w.y/25)*25,Math.min(def.h/2,S.room.D/2),Math.max(S.room.D-def.h/2,S.room.D/2));
     const ids=[];
     def.setOf.forEach(p=>{
-      const o=mk(p.type,cx0+p.dx,cy0+p.dy,p.w,p.h,0);
+      const o=mk(p.type,cx0+p.dx,cy0+p.dy,p.w,p.h,p.rot||0);
       S.items.push(o);ids.push(o.id);
     });
     S.sels=ids;S.sel=ids[0];
