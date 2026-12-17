@@ -7,7 +7,9 @@
 
 | ファイル | 内容 |
 |---|---|
-| `restaurant-planner-v2.html` | **本体（最新版）**。ダーツバー専用 |
+| [DartPlan v3](https://moko-04.github.io/darts-bar-planner/) | **最新版**。ホーム・店舗別プラン・図面読み込み・範囲選択・3D表示に対応 |
+| `restaurant-planner-v3.html` | ダウンロードして使える単一HTML。公開時は `index.html` と従来の `restaurant-planner-v2.html` にも同じ内容を配置 |
+| [旧版 v2](https://moko-04.github.io/darts-bar-planner/restaurant-planner-v2-legacy.html) | 以前の編集画面。旧版の保存データは同じブラウザの v3「プラン一覧」からコピーして開けます |
 | `restaurant-interior-advisor.html` | 初期プロトタイプ（多業態対応の自動生成型）。参考用 |
 
 ## v2 の主な機能
