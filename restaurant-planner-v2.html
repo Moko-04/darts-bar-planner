@@ -392,6 +392,8 @@ body[data-mode=plan]:has(.rangeOn) #toast{bottom:100px}
  .chip{padding-inline:6px;min-width:56px}
  .palRow{gap:5px}
 }
+#updateFoyer{width:calc(100% - var(--pad) * 2);margin:10px var(--pad) 0;background:#edf8f5;color:#0b715f;border-color:#bddfd7;font-size:12px;min-height:36px}
+#updateFoyer:hover{background:#d7f2e9}
 #venueB{margin-left:auto;color:var(--accent);font-weight:700;background:#e8f5f1;border-radius:7px;white-space:nowrap}
 #venueB:hover,#venueList button:hover{background:#d9efe9}
 #importFloor{margin-left:0;gap:0;white-space:nowrap}
@@ -600,7 +602,7 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
  #homeVenues .ic-forward{margin:0 6px 0 1px;width:12px}
  .homeSectionHead button{font-size:11px}
 }
-/* 配置後に位置だけを合わせる。図面を広げた時とタッチ端末にも同じ操作を置く。 */
+/* 配置後に位置と寸法を合わせる。図面を広げた時とタッチ端末にも同じ操作を置く。 */
 #alignPanel{margin:13px var(--pad) 0}
 .alignRow{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:7px}
 #autoAlignB{font-size:13px;min-height:36px;padding:6px 5px;gap:7px}
@@ -609,9 +611,13 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
 #alignHint[data-ready=true]{color:#087469;font-weight:600}
 #autoAlignB[data-ready=false]{background:#eff5f4;border-color:#d4e4e1;color:#416a65}
 #autoAlignB[data-ready=false]:hover{background:#e3efed}
-#matchEndsB{width:100%;min-height:33px;margin-top:7px;justify-content:space-between;flex-wrap:wrap;gap:2px 5px;color:#116958;background:#f0faf6;border:1px solid #beddcf;padding:6px 8px;font-size:12px}
-#matchEndsB b{font-size:11.5px;font-weight:600}
-#matchEndsB:hover{background:#d8f6eb;border-color:#81bead}
+#alignModes{display:flex;gap:2px;border:1px solid #dce6e6;border-radius:9px;padding:2px;background:#f2f6f6;margin-top:8px}
+#alignModes button{flex:1;white-space:nowrap;min-height:28px;border-radius:6px;font-size:11.5px;padding:4px 2px;color:#4b6067}
+#alignModes button:hover{background:#e0edea}
+#alignModes [aria-pressed=true]{background:white;color:#006b5c;font-weight:700;box-shadow:0 1px 3px #294e4726,inset 0 0 0 1px #96cfc1}
+#alignSizes{font-size:11.5px;display:grid;gap:3px;margin-top:5px;background:#eef8f5;border-radius:6px;padding:5px 9px;color:#285954}
+#alignSizes div{display:flex;align-items:baseline;justify-content:space-between;gap:6px;flex-wrap:wrap}
+#alignSizes b{font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
 #alignPanel+#kitControls,#alignPanel~#nudgeRow{margin-top:11px}
 #mobileEdit #quickAlign,#rangeAlign{background:#087e71;color:#fff;gap:4px;font-size:12px;min-height:33px}
 #quickAlign .ic{width:16px;height:16px}
@@ -624,7 +630,7 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
 #rangeAlign:hover{background:#cdf4e9}
 .wide #mobileEdit:not(.hide){display:flex;top:auto;bottom:45px}
 .wide #rangeAlign{display:inline-flex}
-@media(min-width:951px) and (max-width:1140px){.alignRow{grid-template-columns:minmax(0,1fr) 97px;gap:5px}#alignReach{padding:5px 2px}}
+@media(min-width:951px) and (max-width:1140px){.alignRow{grid-template-columns:minmax(0,1fr) 97px;gap:5px}#alignReach{padding:5px 2px}#alignModes button{font-size:11px;padding-inline:0}}
 @media(max-width:950px){
  #rangeAlign{display:inline-flex}
  #rangeHelp{gap:8px;padding-left:10px}
@@ -754,15 +760,20 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
    <div id="selbar" style="display:none">
      <div class="sideTitle"><h2>什器の編集</h2><button id="deselect" class="icon" title="選択を解除"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
      <div id="selectionStats"></div><div id="selectedInfo"><div id="selArt"></div><div><b id="selName"></b><span id="selFix"></span><p id="selDims"></p></div></div>
-     <section id="alignPanel" aria-label="位置の自動調整">
+     <section id="alignPanel" aria-label="位置と寸法の自動調整">
        <div class="alignRow">
-         <button id="autoAlignB" class="btn" aria-describedby="alignHint" aria-keyshortcuts="A" title="近くの壁・什器に位置を合わせる (A)"><svg aria-hidden="true" class="ic ic-adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M8 6h5M8 12h12M8 18h8M18 2v6m-3-3h6"/></svg>自動調整</button>
-         <select id="alignReach" aria-label="自動調整の最大距離" title="各方向の最大移動距離">
+         <button id="autoAlignB" class="btn" aria-describedby="alignHint alignSizes" aria-keyshortcuts="A" title="近くの壁・柱・什器に合わせる (A)"><svg aria-hidden="true" class="ic ic-adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M8 6h5M8 12h12M8 18h8M18 2v6m-3-3h6"/></svg>自動調整</button>
+         <select id="alignReach" aria-label="自動調整の最大距離" title="各辺を調整できる最大距離">
           <option value="50">50 mm以内</option><option value="100" selected>100 mm以内</option><option value="150">150 mm以内</option><option value="200">200 mm以内</option>
          </select>
        </div>
+       <div id="alignModes" role="group" aria-label="自動調整の方法" hidden>
+         <button id="sizeFitB" data-fit="auto" aria-pressed="true">寸法も調整</button>
+         <button id="fourFitB" data-fit="four" aria-pressed="false" title="厚みも含めて、上下左右の各辺を個別に合わせる" hidden>四辺を調整</button>
+         <button id="onlyMoveB" data-fit="position" aria-pressed="false" title="寸法を変えずに移動する">位置だけ</button>
+       </div>
        <p id="alignHint" aria-live="polite"></p>
-       <button id="matchEndsB" hidden><span>両端を合わせる</span><b id="matchEndsSize"></b></button>
+       <div id="alignSizes" hidden></div>
      </section>
      <div id="kitControls" hidden>
        <div class="kitChoices" role="group" aria-label="移動する什器">
@@ -790,6 +801,7 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
    <div id="overview">
     <div class="sideTitle"><h2>プラン概要</h2><button class="icon" id="settings" title="物件の寸法・条件を変更"><svg aria-hidden="true" class="ic ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></button><button class="icon mobile" id="closeSide" title="概要を閉じる"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
     <button id="sizeLink"><svg aria-hidden="true" class="ic ic-square" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 4h18v16H3zM7 4v4m4-4v2m4-2v4"/></svg><span id="roomInfo"></span><svg aria-hidden="true" class="ic ic-forward" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></button>
+    <button id="updateFoyer" class="btn ghost sm" hidden><svg aria-hidden="true" class="ic ic-adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M8 6h5M8 12h12M8 18h8M18 2v6m-3-3h6"/></svg>茅場町店のトイレ入口を更新</button>
     <div class="metrics">
       <div><span><svg aria-hidden="true" class="ic ic-area" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M8 16l8-8m-6 0h6v6"/></svg>床面積</span><strong id="areaVal"></strong></div><div><span><svg aria-hidden="true" class="ic ic-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 20q0-6 8-6t8 6M17 4q6 4 0 8m2 3q3 1 3 5"/></svg>総席数</span><strong id="kSeats"></strong></div>
       <div><span><svg aria-hidden="true" class="ic ic-dart" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0"/></svg>ダーツ</span><strong id="kDart"></strong></div><div><span><svg aria-hidden="true" class="ic ic-yen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 3l7 10 7-10M12 13v8M5 12h14M5 16h14"/></svg>想定月商</span><strong id="kMon"></strong></div>
@@ -889,7 +901,7 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
 
 <div class="form"><label>天井高 <small>m</small><input id="ceil" type="number" min="1" max="15" step=".01"></label><label>客単価 <small>円</small><input id="price" type="number" min="0" max="1000000"></label><label>回転数 <small>回 / 日</small><input id="turns" type="number" min="0" max="100" step=".01"></label></div>
 <div id="pdfWarn" role="alert"></div></div><div class="dialogFoot"><button class="btn ghost" data-dismiss>キャンセル</button><button id="n2" class="btn">作成する</button></div></dialog>
-<dialog id="guide"><div class="dialogHead"><h2>使い方とショートカット</h2><button class="icon" data-dismiss title="閉じる"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="content"><h3>ホームから開く</h3><p>「編集を再開」で前回の平面図に戻れます。他の案は「最近のプラン」や「プラン一覧」から開けます。編集画面左上の家のボタンで、保存してホームに戻ります。</p><h3>プランを始める</h3><p>左上のプラン名から新規作成や複製ができます。PDFや画像は「図面を読み込む」で縮尺と範囲を指定します。旧版のプランは旧版で書き出したJSONを開いてください。</p><h3>既存店舗から作る</h3><p>「既存店舗」で店舗を選び、「コピーを作成」を押します。大塚店はポーカー台の数で2案を切り替えられます。図面の出典と仮置きの箇所は「プラン詳細」でも確認できます。3D画面の店舗名は、内装の色や素材を変更するボタンです。</p><h3>厨房を動かす</h3><p>厨房内の機器を選び、「セット全体」「カウンターだけ」「背面」で動かす範囲を選びます。1点だけ動かすときは、動かしたい什器をクリックしてからドラッグします。カウンターとソファは席数を直接入力できます。</p><h3>平面図を編集する</h3><p>什器をクリックすると表示範囲の中央に追加します。既存店では近くの空き位置を優先します。直接ドラッグして配置することもできます。什器を選んだ後、中心位置や仕上げを編集できます。位置の原点は左上です。</p><h3>配置後の自動調整</h3><p>壁や什器を選んで「自動調整」を押すと、近くの壁や柱、什器に位置を合わせます。動かす距離は横・縦それぞれ最大100 mmで、編集欄で変更できます。複数選択では間隔を保ったまま移動します。ドラッグ中の吸着がオフでも使えます。</p><p>壁の長さを変える必要があるときだけ「両端を合わせる」が表示されます。新しい長さを確認してから押してください。どちらの操作も「元に戻す」で取り消せます。</p><h3>範囲選択とまとめて移動</h3><p>「範囲選択」を押して、選びたい什器をドラッグで囲みます。枠の中に中心が入った什器を選択します。囲み直すと選択が入れ替わり、Shiftを押しながら囲むと追加できます。</p><p>「通常」か「通常に戻る」を押すと、選んだ什器をまとめてドラッグできます。余白のドラッグは画面移動、余白のクリックは選択解除です。Bキーでもモードを切り替えられます。</p><h3>茅場町セット</h3><p>セット内の什器を選ぶと、編集欄で全体・カウンター・背面4点を選び直せます。「背面を揃える」はカウンター内通路を基準に、背面4点の位置と向きを揃えます。微調整は1〜100mmの移動量を選んで矢印を押します。</p>
+<dialog id="guide"><div class="dialogHead"><h2>使い方とショートカット</h2><button class="icon" data-dismiss title="閉じる"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="content"><h3>ホームから開く</h3><p>「編集を再開」で前回の平面図に戻れます。他の案は「最近のプラン」や「プラン一覧」から開けます。編集画面左上の家のボタンで、保存してホームに戻ります。</p><h3>プランを始める</h3><p>左上のプラン名から新規作成や複製ができます。PDFや画像は「図面を読み込む」で縮尺と範囲を指定します。旧版のプランは旧版で書き出したJSONを開いてください。</p><h3>既存店舗から作る</h3><p>「既存店舗」で店舗を選び、「コピーを作成」を押します。大塚店はポーカー台の数で2案を切り替えられます。図面の出典と仮置きの箇所は「プラン詳細」でも確認できます。3D画面の店舗名は、内装の色や素材を変更するボタンです。</p><h3>厨房を動かす</h3><p>厨房内の機器を選び、「セット全体」「カウンターだけ」「背面」で動かす範囲を選びます。1点だけ動かすときは、動かしたい什器をクリックしてからドラッグします。カウンターとソファは席数を直接入力できます。</p><h3>平面図を編集する</h3><p>什器をクリックすると表示範囲の中央に追加します。既存店では近くの空き位置を優先します。直接ドラッグして配置することもできます。什器を選んだ後、中心位置や仕上げを編集できます。位置の原点は左上です。</p><h3>配置後の自動調整</h3><p>壁や什器を選択し、編集欄の「自動調整」または A キーで近くの壁・柱・什器に合わせます。スマホでは画面下の「自動調整」でも実行できます。各辺の調整範囲は初期設定で100 mmです。</p><p>「長さも調整」では横壁の左右、縦壁の上下を個別に伸縮します。片側だけずれた場合は、反対の端をそのままにします。間仕切り・造作壁・梁は「四辺を調整」で厚みも変更できます。柱や長方形、カウンターなどは「寸法も調整」で幅と奥行を調整します。</p><p>調整前後の寸法は編集欄に表示されます。寸法を変えたくないときは「位置だけ」を選んでください。固定サイズの什器や複数選択は位置だけを調整します。「元に戻す」で一度に取り消せます。ドラッグ中の吸着がオフでも使えます。</p><h3>範囲選択とまとめて移動</h3><p>「範囲選択」を押して、選びたい什器をドラッグで囲みます。枠の中に中心が入った什器を選択します。囲み直すと選択が入れ替わり、Shiftを押しながら囲むと追加できます。</p><p>「通常」か「通常に戻る」を押すと、選んだ什器をまとめてドラッグできます。余白のドラッグは画面移動、余白のクリックは選択解除です。Bキーでもモードを切り替えられます。</p><h3>茅場町セット</h3><p>セット内の什器を選ぶと、編集欄で全体・カウンター・背面4点を選び直せます。「背面を揃える」はカウンター内通路を基準に、背面4点の位置と向きを揃えます。微調整は1〜100mmの移動量を選んで矢印を押します。</p>
 <table id="keys"></table><p>スマートフォンでは左上の＋で什器を選択し、選んだ什器の下部メニューから寸法を変更できます。2本指で拡大・縮小できます。</p><p class="hint">DartPlan v3.1　店舗レイアウトプランナー</p></div></dialog>
 <div id="toast" role="status"></div><div id="proposal"></div>
 <script>
@@ -2038,6 +2050,27 @@ function renderEd(){
   }else if(t==='plant'){
     shadow(true);oval(0,0,w*.37,h*.37,'#865735','#efe5d5',38);shadow(false);
     for(let i=0;i<13;i++){ctx.rotate(2.4);const L=w*(i<7?.52:.35);ctx.beginPath();ctx.moveTo(0,0);ctx.bezierCurveTo(-.48*L,-.45*L,-.24*L,-.85*L,0,-L);ctx.bezierCurveTo(.28*L,-.9*L,.45*L,-.45*L,0,0);ctx.fillStyle=['#40866b','#8eaf69','#497f56','#689b64'][i%4];ctx.fill();line(0,0,0,-L*.82,'#23463380',lw*.8)}
+  }else if(t==='wc'&&it.wcPlan){
+    const men=it.wcPlan==='men',[[,,a,b],[x,,d]]=unitBands(it);
+    ctx.save();ctx.translate(-w/2,-h/2);
+    ctx.beginPath();ctx.moveTo(0,0);ctx.lineTo(a,0);ctx.lineTo(a,b);
+    ctx.lineTo(x+d,b);ctx.lineTo(x+d,h);ctx.lineTo(x,h);ctx.lineTo(x,b);ctx.lineTo(0,b);ctx.closePath();
+    ctx.fillStyle='#e6eeee';ctx.fill();ctx.lineWidth=Math.max(lw,53);ctx.strokeStyle=ink;ctx.stroke();
+    ctx.clip();
+    ctx.scale(w/(men?1160:1340),h/(men?1675:1630));
+    ctx.save();
+    if(men)ctx.translate(496,40);
+    else{ctx.translate(33,410);ctx.rotate(-Math.PI/2)}
+    box(-214,0,428,178,34,'#fff','#7f959b');
+    oval(0,411,166,222,'#fff','#7f959b');oval(0,434,96,130,'#eaf2f3','#9aafb0');
+    ctx.restore();
+    if(z>.058){
+     const sx=men?59:211,sy=men?1160:877;
+     box(sx,sy,315,452,28,'#fafdfd','#94a5a7');oval(sx+155,sy+225,98,152,'#e8f0f2','#9bafb0');
+     line(sx,sy+225,sx+110,sy+225,'#75898b',23)
+    }
+    ctx.restore();
+    label(men?'男子':'女子',men?-w*.03:w*.16,men?h*.053:-h*.06,211,ink,w*.46);
   }else if(t==='wc'){
     box(-w/2,-h/2,w,h,5,'#e3ebeb',ink,Math.max(lw,90));box(-220,-h/2+115,440,201,40,'#fff','#7f959b');oval(0,-h/2+449,166,218,'#fff','#7f959b');oval(0,-h/2+479,96,116,'#eaf2f3','#acbcbc');label('WC',0,h*.04,215,ink);
   }else if(t==='kitchen'||t==='storage'){
@@ -2046,9 +2079,21 @@ function renderEd(){
     label(t==='kitchen'?'カウンター内　'+Math.round(Math.min(w,h))+' mm':'倉庫',0,0,180,'#566d6b')
   }else if(t==='door'||t==='door2'||t==='sdoor'){
     box(-w/2,-h/2-55,w,h+110,0,'#f9faf9');line(-w/2,0,w/2,0,'#458d82',25);
-    if(t==='sdoor'){line(-w/2,-64,60,-64,ink,55);line(-60,64,w/2,64,ink,55)}
+    if(t==='sdoor'&&it.doorRole==='men'){
+      // 片引き戸の実線は扉、破線は開いたときの引きしろ。図面上では下に引く。
+      const edge=w/2;
+      line(-edge,48,-edge,-74,ink,36);line(edge,48,edge,-74,ink,36);
+      line(-edge,-49,edge,-49,ink,39);
+      ctx.setLineDash([55,33]);line(edge,-49,edge+w,-49,'#5e7a7d',Math.max(12,lw));ctx.setLineDash([]);
+      const arrow='#197568',l=Math.max(lw,23);
+      line(-w*.27,-154,w*.23,-154,arrow,l);line(w*.1,-232,w*.23,-154,arrow,l);line(w*.1,-76,w*.23,-154,arrow,l)
+    }
+    else if(t==='sdoor'){line(-w/2,-64,60,-64,ink,55);line(-60,64,w/2,64,ink,55)}
     else{
-      line(-w/2,0,-w/2,-w,ink,42);ctx.lineWidth=lw;ctx.strokeStyle='#78868a';ctx.beginPath();ctx.arc(-w/2,0,w,-Math.PI/2,0);ctx.stroke()
+      ctx.save();if(it.doorRole)ctx.scale(-1,1);
+      line(-w/2,0,-w/2,-w,ink,42);ctx.lineWidth=lw;ctx.strokeStyle='#78868a';ctx.beginPath();ctx.arc(-w/2,0,w,-Math.PI/2,0);ctx.stroke();
+      ctx.restore();
+      if(it.doorRole==='foyer')label('前室',-w*.18,-w*1.45,190,'#516561',w*.67)
     }
     if(t==='door'){
      const a=it.rot*Math.PI/180,x=it.cx-350*Math.sin(a),y=it.cy+350*Math.cos(a);
@@ -2229,11 +2274,11 @@ function findOverlaps(){
   const a=it.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
   return {it,axes:[[c,s],[-s,c]],b:aabb(it)}
  };
- const shapes=fur.map(shape);
+ const shapes=fur.flatMap(solidParts).map(shape);
  const rad=(A,x,y)=>Math.abs(A.axes[0][0]*x+A.axes[0][1]*y)*A.it.w/2+Math.abs(A.axes[1][0]*x+A.axes[1][1]*y)*A.it.h/2;
  shapes.forEach((a,i)=>{
    for(let j=i+1;j<shapes.length;j++){
-     let b=shapes[j];if(['wall','swall'].includes(a.it.type)&&['wall','swall','pillar'].includes(b.it.type)||a.it.type==='pillar'&&['wall','swall'].includes(b.it.type))continue;if(a.b.x0>=b.b.x1-10||a.b.x1<=b.b.x0+10||a.b.y0>=b.b.y1-10||a.b.y1<=b.b.y0+10)continue;
+     let b=shapes[j];if(a.it.id===b.it.id||['wall','swall'].includes(a.it.type)&&['wall','swall','pillar'].includes(b.it.type)||a.it.type==='pillar'&&['wall','swall'].includes(b.it.type))continue;if(a.b.x0>=b.b.x1-10||a.b.x1<=b.b.x0+10||a.b.y0>=b.b.y1-10||a.b.y1<=b.b.y0+10)continue;
      if([...a.axes,...b.axes].every(([x,y])=>Math.abs((a.it.cx-b.it.cx)*x+(a.it.cy-b.it.cy)*y)<rad(a,x,y)+rad(b,x,y)-10)){bad.add(a.it.id);bad.add(b.it.id)}
    }
  });
@@ -2817,9 +2862,16 @@ const kayaSet=(()=>{
  return {s:'茅場町セット',n:'茅場町店 基本カウンターセット（11点・幅5770mm・8席・中央通路865mm）',w,h,setOf:parts}
 })();
 CAT.counterSet=kayaSet;
+// 伸縮する四辺を編集できるようにする。標準の自動調整では厚みを保つ。
+CAT.wall.n='間仕切り（高さ1.5m・厚み初期値100mm）';
+delete CAT.wall.fixH;
 const kayaPart=it=>it?.kitPart&&kayaSet.setOf.find(p=>p.key===it.kitPart&&p.type===it.type);
 const isKayaSelection=()=>S.sels.length===kayaSet.setOf.length&&new Set(selItems().map(i=>i.kitId)).size===1&&new Set(selItems().map(i=>kayaPart(i)?.key).filter(Boolean)).size===kayaSet.setOf.length;
-function itemTitle(it){return kayaPart(it)?.label||titleOf(it.type)}
+function itemTitle(it){
+ if(it.wcPlan)return it.wcPlan==='men'?'男子トイレ':'女子トイレ';
+ if(it.doorRole)return {men:'男子トイレの引き戸',women:'女子トイレの扉',foyer:'トイレ前室の扉'}[it.doorRole];
+ return kayaPart(it)?.label||titleOf(it.type)
+}
 function kayaPartsList(){
  const rows=kayaSet.setOf;
  function group(name,items){
@@ -2838,7 +2890,7 @@ function equipmentRows(items){
    const spec=kayaPart(it);
    const dimensions=it.w+'×'+it.h+(it.hgt?'×H'+it.hgt:'')+' mm';
    const name=spec?spec.label+' '+dimensions+(it.kitPart==='bar'?'（茅場町）':''):
-    (it.w!==CAT[it.type].w||it.h!==CAT[it.type].h||it.hgt||it.seatCount!=null)?titleOf(it.type)+' '+dimensions:CAT[it.type].n;
+    (it.doorRole||it.wcPlan||it.w!==CAT[it.type].w||it.h!==CAT[it.type].h||it.hgt||it.seatCount!=null)?itemTitle(it)+' '+dimensions:CAT[it.type].n;
    const row=byName.get(name)||{count:0,seats:0};
    row.count++;row.seats+=seatsOf(it);byName.set(name,row)
  }
@@ -3011,7 +3063,9 @@ function hitTest(p){
  for(const m of [0,Math.min(130,5/view.z)]){
   for(const it of list){
    let a=-it.rot*Math.PI/180,x=p.x-it.cx,y=p.y-it.cy,u=x*Math.cos(a)-y*Math.sin(a),v=x*Math.sin(a)+y*Math.cos(a);
-   if(Math.abs(u)<=it.w/2+m&&Math.abs(v)<=it.h/2+m)return it;
+   if(Math.abs(u)<=it.w/2+m&&Math.abs(v)<=it.h/2+m){
+    if(!it.wcPlan||unitBands(it).some(([x,y,w,h])=>u+it.w/2>=x-m&&u+it.w/2<=x+w+m&&v+it.h/2>=y-m&&v+it.h/2<=y+h+m))return it
+   }
    if(chairsFor(it).some(c=>Math.hypot(u-c.lx,v-c.ly)<=210+m))return it
   }
  }
@@ -3146,13 +3200,15 @@ function autoArrange(){
  S.items=list
 }
 
-/* 配置後の位置補正。画面の倍率に依存せず、候補の計算中にはプランを変更しない。 */
+/* 配置後の位置・寸法補正。図面上の各端からの距離をmmで測り、確定まで元データを変えない。 */
 const autoFit=(()=>{
  const EPS=.00001;
  const tidy=v=>Math.abs(v)<EPS?0:+v.toFixed(6);
  const wall=it=>it.type==='wall'||it.type==='swall';
  const door=it=>['door','door2','sdoor'].includes(it.type);
  const structure=it=>wall(it)||it.type==='pillar'||it.type==='wc';
+ const resizable=it=>!it.wcPlan&&(wall(it)||['rect','storage','kitchen','pillar','beam','counter','counter0','shelf','work','sofa','wc'].includes(it.type));
+ const lengthOnly=it=>wall(it)||it.type==='beam';
  const solid=it=>!CAT[it.type].zone&&!door(it)&&it.type!=='beam';
  const orthogonal=it=>Math.abs(it.rot/90-Math.round(it.rot/90))<1e-8;
  const gap=(a,b)=>Math.max(a.lo-b.hi,b.lo-a.hi);
@@ -3203,13 +3259,18 @@ const autoFit=(()=>{
   if(b.x0 < -EPS||b.y0 < -EPS||b.x1>room.W+EPS||b.y1>room.D+EPS)return false;
   return !room.outline||!outsideFloor(it,room,0)
  }
- function proposed(room,items,ids,limit=100){
+ function proposed(room,items,ids,limit=100,mode='auto'){
   const selection=new Set(ids),moving=[],fixed=[];
-  for(const it of items)(selection.has(it.id)?moving:fixed).push(shape(it));
-  const answer={move:null,ends:null,anchored:false,blocked:false,limit};
+  let selectedCount=0;
+  for(const it of items){
+   const selected=selection.has(it.id);if(selected)selectedCount++;
+   for(const part of solidParts(it))(selected?moving:fixed).push(shape(part))
+  }
+  const answer={move:null,fit:null,anchored:false,blocked:false,limit};
   if(!moving.length)return answer;
-  // 連結する壁は長辺に沿って扱う。縦向きで取り込んだ造作壁も同様。
-  const main=moving[0].it,single=moving.length===1,adjustLength=single&&wall(main);
+  const main=moving[0].it,single=selectedCount===1&&moving.length===1;
+  const resize=single&&mode!=='position'&&resizable(main);
+  const oneAxis=lengthOnly(main)&&mode!=='four';
   const pairs=moving.map(s=>{
    const b=s.box,near=[],obstacles=[];
    for(const t of fixed){
@@ -3221,10 +3282,9 @@ const autoFit=(()=>{
    return {s,near,obstacles}
   });
   // 重なりが新しく生じたり、既存の重なりが深くなる候補は使わない。
-  function safe(dx,dy,sizeKey,size){
+  function safe(dx,dy,dims){
    return pairs.every(({s,obstacles})=>{
-    const it={...s.it,cx:s.it.cx+dx,cy:s.it.cy+dy};
-    if(sizeKey)it[sizeKey]=size;
+    const it={...s.it,...dims,cx:s.it.cx+dx,cy:s.it.cy+dy};
     if(!contained(it,room))return false;
     if(!obstacles.length)return true;
     const after=shape(it);
@@ -3239,9 +3299,9 @@ const autoFit=(()=>{
   }
   const edges=floorSegments(room);
   const area=edges.reduce((v,[[x,y],[u,w]])=>v+x*w-y*u,0);
-  let bestMove=-Infinity,bestEnd=-Infinity;
+  let bestMove=-Infinity,bestFit=-Infinity;
   function scan(angle){
-   const axes=basis(angle),options=[new Map(),new Map()],ends=[[],[]];
+   const axes=basis(angle),options=[new Map(),new Map()];
    const oblique=angle!==0;
    const major=coords(moving[0],axes).long;
    function record(a,k,delta,at,lo,hi,weight,target,kind,side=0,margin=0,requiredCross=null){
@@ -3249,11 +3309,10 @@ const autoFit=(()=>{
     const d=tidy(delta),cross=side?a.extent(k,side):a.a[1-k];
     const from=lo-cross.hi-margin,to=hi-cross.lo+margin;
     if(from>limit+EPS||to< -limit-EPS)return;
-    const c={d,at,lo,hi,from,to,k,source:a.it,target,weight,kind,axes,requiredCross};
+    const c={d,at,lo,hi,from,to,k,source:a.it,target,weight,kind,axes,requiredCross,side};
     const all=options[k];
     if(!all.has(d))all.set(d,[]);
     all.get(d).push(c);
-    if(adjustLength&&k===major&&side&&(!target||structure(target)))ends[side>0?1:0].push(c)
    }
    function exterior(a){
     for(const [[x,y],[u,v]] of edges){
@@ -3290,6 +3349,11 @@ const autoFit=(()=>{
       // 細い壁を横に並べず、同じ軸上の継ぎ目として扱う。
       const along=a.a[other],needed=along.mid<span.mid?span.lo-along.hi:span.hi-along.lo;
       record(a,k,q.mid-p.mid,q.mid,span.lo,span.hi,11,sb,'line',0,limit+1,needed);
+      if(resize&&!oneAxis){
+       // 四辺を合わせる場合は、同じ方向に続く壁の表裏も個別の候補にする。
+       record(a,k,q.lo-p.lo,q.lo,span.lo,span.hi,11,sb,'edge',-1,limit+1,needed);
+       record(a,k,q.hi-p.hi,q.hi,span.lo,span.hi,11,sb,'edge',1,limit+1,needed)
+      }
       if(Math.abs(delta)>EPS)continue
      }
      if(crossGap<=limit+EPS){
@@ -3302,8 +3366,8 @@ const autoFit=(()=>{
      const near=wall(sa)||wall(sb)?limit:Math.max(350,limit);
      if(crossGap>near+EPS||crossGap< -limit-EPS)continue;
      const weight=building?6.5:5;
-     record(a,k,q.lo-p.lo,q.lo,span.lo,span.hi,weight,sb,'edge',0,near+1);
-     record(a,k,q.hi-p.hi,q.hi,span.lo,span.hi,weight,sb,'edge',0,near+1);
+     record(a,k,q.lo-p.lo,q.lo,span.lo,span.hi,weight,sb,'edge',-1,near+1);
+     record(a,k,q.hi-p.hi,q.hi,span.lo,span.hi,weight,sb,'edge',1,near+1);
      if(!wall(sa)&&!wall(sb))record(a,k,q.mid-p.mid,q.mid,span.lo,span.hi,4.5,sb,'center',0,near+1)
     }
    }
@@ -3331,7 +3395,6 @@ const autoFit=(()=>{
     const c=support(ax[0],0);
     if(c){stationary+=quality(c);answer.anchored=true}
    }
-   let preferredCross=0,frameBest=0;
    const candidates=[];
    for(const x of choices[0])for(const y of choices[1]){
     if(!x.d&&!y.d)continue;
@@ -3342,39 +3405,100 @@ const autoFit=(()=>{
     if(score<=EPS)continue;
     const move=offset(axes,[x.d,y.d]);
     if(Math.max(Math.abs(move.x),Math.abs(move.y))>limit+EPS)continue;
-    candidates.push({dx:move.x,dy:move.y,contacts,score,cross:major?x.d:y.d})
+    candidates.push({dx:move.x,dy:move.y,contacts,score})
    }
    candidates.sort((a,b)=>b.score-a.score||Math.hypot(a.dx,a.dy)-Math.hypot(b.dx,b.dy));
    for(const c of candidates){
     if(!safe(c.dx,c.dy)){answer.blocked=true;continue}
-    preferredCross=c.cross;frameBest=c.score;
     if(c.score>bestMove){answer.move=c;bestMove=c.score}
     break
    }
-   if(!adjustLength||!orthogonal({rot:main.rot-angle})||!ends[0].length||!ends[1].length)return;
-   // 両端の距離を変える操作は、位置補正とは別の明示的な選択にする。
-   const dim=main.w>=main.h?'w':'h',size=main[dim];
-   for(const cross of new Set([preferredCross,0])){
-    const bestSides=ends.map(list=>list.filter(c=>usable(c,cross)).sort((a,b)=>quality(b)-quality(a)).slice(0,5));
-    for(const l of bestSides[0])for(const r of bestSides[1]){
-     const next=tidy(r.at-l.at);
-     if(next<200||next>25000||Math.abs(next-size)<EPS)continue;
-     const delta=(l.d+r.d)/2;
-     const v=offset(axes,major?[cross,delta]:[delta,cross]);
-     if(Math.max(Math.abs(v.x),Math.abs(v.y))>limit+EPS||!safe(v.x,v.y,dim,next))continue;
-     const score=quality(l)+quality(r)+(cross?frameBest*.1:0);
-     if(score>bestEnd){
-      answer.ends={dx:v.x,dy:v.y,sizeKey:dim,size:next,old:size,contacts:[l,r]};
-      bestEnd=score
+   if(!resize||!orthogonal({rot:main.rot-angle}))return;
+   // 寸法はローカル座標。左右・上下は画面上の軸。90°/270°では幅と奥行が入れ替わる。
+   const keys=Math.abs(project(...moving[0].axes[0],axes[0]))>.5?['w','h']:['h','w'];
+   const ref=coords(moving[0],axes);
+   const editable=k=>!oneAxis||k===major;
+   // 候補のない側は動かさない。端点ごとに移動量を持ち、両側の中点を新しい中心とする。
+   function axisOptions(k){
+    const dim=keys[k],len=main[dim];
+    if(!editable(k))return choices[k].map(o=>({lo:o.d,hi:o.d,size:len,rigid:o}));
+    const sideList=side=>{
+     const result=[{d:0,contacts:[]}];
+     for(const [d,all] of options[k]){
+      const contacts=all.filter(c=>{
+       if(c.side!==side)return false;
+       if(c.kind==='boundary')return true;
+       if(!orthogonal({rot:main.rot-c.target.rot}))return false;
+       if(lengthOnly(main)&&!structure(c.target)&&!['rect','beam','storage'].includes(c.target.type))return false;
+       return c.kind==='face'||c.kind==='edge'
+      });
+      if(!contacts.length)continue;
+      if(!d)result[0].contacts=contacts;
+      else result.push({d,contacts,score:Math.max(...contacts.map(quality))})
      }
+     return [result[0],...result.slice(1).sort((a,b)=>b.score-a.score||Math.abs(a.d)-Math.abs(b.d)).slice(0,5)]
+    };
+    const low=sideList(-1),high=sideList(1),result=[];
+    for(const left of low)for(const right of high){
+     const size=tidy(len+right.d-left.d);
+     // 極端に短い既存の壁片も、現在の寸法のままならもう一方の軸を合わせられる。
+     const min=lengthOnly(main)?(k===major?200:50):dim==='w'?200:80;
+     if(size!==len&&(size<min||size>25000||lengthOnly(main)&&k===major&&size<main[keys[1-k]]))continue;
+     result.push({lo:left.d,hi:right.d,size,left,right})
     }
+    return result
+   }
+   // 他方の軸も伸縮後の両端で判定。たとえば端同士に隙間があっても芯を合わせて接続できる。
+   function evaluateAxis(opt,cross){
+    const result=[];
+    for(const group of opt.rigid?[opt.rigid]:[opt.left,opt.right]){
+     let best=null;
+     for(const c of group.contacts){
+      if(cross.hi<=c.from+EPS||cross.lo>=c.to-EPS)continue;
+      if(c.requiredCross!==null){
+       const d=ref.a[1-c.k].mid<(c.lo+c.hi)/2?cross.hi:cross.lo;
+       if(Math.abs(d-c.requiredCross)>EPS)continue
+      }
+      if(c.kind==='edge'&&!opt.rigid){
+       // 離れた平行壁の外端を拾わない。外面合わせは隣の壁と接したときだけ。
+       const span=ref.a[1-c.k];
+       if(Math.abs(Math.max(c.lo-span.hi-cross.hi,span.lo+cross.lo-c.hi))>EPS)continue
+      }
+      if(!best||quality(c)>quality(best))best=c
+     }
+     if(group.d&&!best)return null;
+     if(best)result.push(best)
+    }
+    return result
+   }
+   const xx=axisOptions(0),yy=axisOptions(1);
+   let best=null;
+   for(const x of xx)for(const y of yy){
+    const cx=evaluateAxis(x,y),cy=evaluateAxis(y,x);
+    if(!cx||!cy)continue;
+    const contacts=[...cx,...cy];
+    const score=contacts.reduce((v,c)=>v+quality(c),0);
+    const dist=Math.abs(x.lo)+Math.abs(x.hi)+Math.abs(y.lo)+Math.abs(y.hi);
+    if(best&&(best.score>score+EPS||Math.abs(best.score-score)<EPS&&best.dist<=dist))continue;
+    const dims={[keys[0]]:x.size,[keys[1]]:y.size};
+    if(lengthOnly(main)&&(major?y.size<x.size:x.size<y.size))continue;
+    const v=offset(axes,[(x.lo+x.hi)/2,(y.lo+y.hi)/2]);
+    if(oblique&&[x.lo,x.hi].some(u=>[y.lo,y.hi].some(w=>{
+     const pt=offset(axes,[u,w]);return Math.max(Math.abs(pt.x),Math.abs(pt.y))>limit+EPS
+    })))continue;
+    if(dist&&!safe(v.x,v.y,dims)){answer.blocked=true;continue}
+    best={dx:v.x,dy:v.y,dims,contacts,score,dist,keys,angle,major,oneAxis,axes:[x,y]}
+   }
+   if(best&&best.score>bestFit){
+    answer.fit=best.dist?best:null;bestFit=best.score
    }
   }
   scan(0);
   if(single&&!orthogonal(main))scan((main.rot%90+90)%90);
+  if(bestFit<=0)answer.fit=answer.move;
   return answer
  }
- return {proposed}
+ return {proposed,resizable,lengthOnly}
 })();
 
 let alignPlan=null,alignPreview=null,alignAfter=null,alignClear=0;
@@ -3386,55 +3510,88 @@ function alignDescription(p){
  const list=p.contacts.filter(c=>c.d!==0).map(c=>c.target?titleOf(c.target.type):'外壁');
  return [...new Set(list)].join('・')
 }
+let alignSizing='auto';
 function currentAlignment(){
- return autoFit.proposed(S.room,S.items,S.sels,Number($('alignReach').value)||100)
+ const it=S.sels.length===1&&S.items.find(i=>i.id===S.sel);
+ const canSize=it&&autoFit.resizable(it);
+ const four=canSize&&autoFit.lengthOnly(it);
+ const mode=!canSize?'position':alignSizing==='four'&&!four?'auto':alignSizing;
+ const plan=autoFit.proposed(S.room,S.items,S.sels,Number($('alignReach').value)||100,mode);
+ return {...plan,mode,canSize,four,action:mode==='position'?plan.move:plan.fit}
+}
+function alignChanges(it,p){
+ const changes=[],sizes=[];
+ if(!p?.dims)return {changes,sizes};
+ for(const [k,{lo,hi,size}] of p.axes.entries()){
+  const key=p.keys[k],old=it[key],label=p.oneAxis?'長さ':p.angle?(key==='w'?'幅':'奥行'):k?'縦':'横';
+  const ends=(p.angle?[['左上','右下'],['右上','左下']]:[['左','右'],['上','下']])[k];
+  if(lo===hi){
+   if(lo)changes.push(ends[lo<0?0:1]+'へ'+alignMM(Math.abs(lo))+' mm移動');
+   continue
+  }
+  for(const [i,delta] of [-lo,hi].entries())if(delta)changes.push(ends[i]+'を'+alignMM(Math.abs(delta))+' mm'+(delta>0?'伸ばす':'縮める'));
+  sizes.push([label,alignMM(old)+' → '+alignMM(size)+' mm'])
+ }
+ return {changes,sizes}
 }
 function syncAutoAlign(it){
  const hadOverlay=alignPreview||alignAfter;
  alignPreview=null;alignAfter=null;clearTimeout(alignClear);
  if(hadOverlay&&document.body.dataset.mode==='plan')renderEd();
  $('rangeAlign').hidden=!it;
- $('matchEndsB').hidden=true;
  alignPlan=null;
  if(!it)return;
- const {move,ends,anchored,blocked,limit}=alignPlan=currentAlignment();
- const hint=$('alignHint');
- $('autoAlignB').dataset.ready=hint.dataset.ready=String(!!move);
- hint.textContent=move?alignDescription(move)+'に合わせる　'+alignDelta(move):ends?'長さを変えると両端が揃います':blocked?'他の物に重なるか、外にはみ出すため移動できません':anchored?'近くの壁・什器に揃っています':limit+' mm以内に調整先がありません';
- $('quickAlign').title=hint.textContent;
- if(ends){
-  $('matchEndsB').hidden=false;
-  $('matchEndsSize').textContent=alignMM(ends.old)+' → '+alignMM(ends.size)+' mm';
-  $('matchEndsB').title='長さを'+alignMM(Math.abs(ends.size-ends.old))+' mm'+(ends.size>ends.old?'伸ばす':'縮める')+'（厚みは固定）'
+ const {action,anchored,blocked,limit,mode,canSize,four}=alignPlan=currentAlignment();
+ $('alignModes').hidden=!canSize;
+ $('fourFitB').hidden=!four;
+ const long=autoFit.lengthOnly(it);
+ $('sizeFitB').textContent=long?'長さも調整':'寸法も調整';
+ $('sizeFitB').title=long?'厚みを保ち、横壁は左右、縦壁は上下を伸縮':'ずれた辺を伸縮して近くの壁や什器に合わせる';
+ for(const b of $('alignModes').children)b.setAttribute('aria-pressed',String(b.dataset.fit===mode));
+ const hint=$('alignHint'),details=$('alignSizes'),{changes,sizes}=alignChanges(it,action);
+ $('autoAlignB').dataset.ready=hint.dataset.ready=String(!!action);
+ details.replaceChildren();details.hidden=!sizes.length;
+ for(const [name,num] of sizes){
+  const row=document.createElement('div'),value=document.createElement('b');
+  row.append(name);value.textContent=num;row.append(value);details.append(row)
  }
+ hint.textContent=action?(sizes.length?changes.join('・'):alignDescription(action)+'に合わせる　'+alignDelta(action)):
+  blocked?'他の物に重なるか、外にはみ出すため調整できません':anchored?'近くの壁・什器に揃っています':limit+' mm以内に調整先がありません';
+ $('quickAlign').title=hint.textContent;
+ $('rangeAlign').title=hint.textContent
 }
-function applyAlignment(resize){
+function applyAlignment(){
  if(document.body.dataset.mode!=='plan'||marquee||!S.sels.length)return;
- const plan=currentAlignment(),action=resize?plan.ends:plan.move;
+ const {action}=currentAlignment();
  if(!action){
   syncAutoAlign(S.items.find(it=>it.id===S.sel));
-  toast(plan.ends?'長さを変える場合は編集欄の「両端を合わせる」を押してください':$('alignHint').textContent);
+  toast($('alignHint').textContent);
   return
  }
- const list=selItems(),{dx,dy,contacts,sizeKey,size}=action;
+ const list=selItems(),{dx,dy,contacts,dims}=action;
+ const {sizes}=alignChanges(list[0],action);
  pushUndo();
  for(const it of list){
   it.cx=+(it.cx+dx).toFixed(6);it.cy=+(it.cy+dy).toFixed(6);
-  if(sizeKey)it[sizeKey]=size
+  if(dims)Object.assign(it,dims)
  }
  S.guides=[];flash=null;refreshSel();
  // 成功時は接点を一時表示。印刷・画像・サムネイルには描かない。
  alignAfter=contacts;renderEd();clearTimeout(alignClear);
  alignClear=setTimeout(()=>{if(alignAfter){alignAfter=null;if(document.body.dataset.mode==='plan')renderEd()}},1550);
- const name=list.length>1?list.length+'点':titleOf(list[0].type);
- toast(sizeKey?'両端を合わせました　'+alignMM(action.old)+' → '+alignMM(size)+' mm':name+'の位置を調整しました　'+alignDelta(action))
+ const name=list.length>1?list.length+'点':itemTitle(list[0]);
+ toast(sizes.length?name+'を調整しました　'+sizes.map(v=>v.join(' ')).join('・'):name+'の位置を調整しました　'+alignDelta(action))
 }
-$('autoAlignB').onclick=()=>applyAlignment(false);
-$('matchEndsB').onclick=()=>applyAlignment(true);
-$('alignReach').onchange=()=>{syncAutoAlign(S.items.find(it=>it.id===S.sel));renderEd()};
-for(const [id,key] of [['autoAlignB','move'],['matchEndsB','ends']]){
+$('autoAlignB').onclick=applyAlignment;
+function updateAlignmentMode(){syncAutoAlign(S.items.find(it=>it.id===S.sel));renderEd()}
+$('alignReach').onchange=updateAlignmentMode;
+$('alignModes').onclick=e=>{
+ const next=e.target.closest('[data-fit]')?.dataset.fit;
+ if(next){alignSizing=next;updateAlignmentMode()}
+};
+for(const id of ['autoAlignB','quickAlign','rangeAlign']){
  const b=$(id);
- const show=()=>{alignPreview=alignPlan?.[key]||null;if(alignPreview)renderEd()};
+ const show=()=>{alignPreview=alignPlan?.action||null;if(alignPreview)renderEd()};
  const hide=()=>{if(alignPreview){alignPreview=null;renderEd()}};
  b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
  b.addEventListener('pointerleave',hide);
@@ -3448,14 +3605,14 @@ function paintAlignment(ctx){
  if(a){
   for(const it of selItems()){
    const p=w2s({x:it.cx+a.dx,y:it.cy+a.dy});
-   const w=(a.sizeKey==='w'?a.size:it.w)*view.z,h=(a.sizeKey==='h'?a.size:it.h)*view.z;
+   const w=(a.dims?.w??it.w)*view.z,h=(a.dims?.h??it.h)*view.z;
    ctx.save();ctx.translate(p.x,p.y);ctx.rotate(it.rot*Math.PI/180);
    ctx.lineWidth=1.7;ctx.setLineDash([5,3]);ctx.strokeStyle='#058475';ctx.fillStyle='#4ed8bd42';
    ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeRect(-w/2,-h/2,w,h);ctx.restore()
   }
  }
  for(const c of cs){
-  if(!c.d&&a&&!a.sizeKey)continue;
+  if(!c.d)continue;
   const cross=c.axes[1-c.k],u=c.axes[c.k],it=c.source;
   const x=it.cx+(a?.dx||0),y=it.cy+(a?.dy||0);
   const at=clamp(x*cross[0]+y*cross[1],c.lo,c.hi);
@@ -3708,7 +3865,7 @@ function paintRange(ctx,cw,ch){
       S.guides=[];
       const sg=drag.sg||1;                       // +1:進行側の端 / -1:反対側の端
       if(drag.axis==='w'){ // 掴んでいない側の端は固定したまま長さ変更
-        const minW=zone?600:300;
+        const minW=autoFit.lengthOnly(it)?(it.w>=it.h?200:50):zone?600:300;
         let nw=clamp(Math.round((sg*lx+it.w/2-(drag.hOff||0))/50)*50,minW,25000);
         if(it.rot%90===0){                       // 軸が水平／垂直のときだけ吸着
           const horiz=it.rot%180===0;
@@ -3722,7 +3879,7 @@ function paintRange(ctx,cw,ch){
         const d2=(nw-it.w)/2;
         it.cx+=sg*d2*cs;it.cy+=sg*d2*sn;it.w=nw;
       }else{
-        const minH=it.type==='wall'?60:(zone?600:300);
+        const minH=autoFit.lengthOnly(it)?(it.h>it.w?200:50):zone?600:300;
         let nh=clamp(Math.round((sg*ly+it.h/2-(drag.hOff||0))/50)*50,minH,25000);
         if(it.rot%90===0){
           const horiz=it.rot%180!==0;            // h軸は w軸と直交
@@ -3920,9 +4077,9 @@ $('legB').onclick=()=>{
   pushUndo();list.forEach(o=>{o.fin={...(o.fin||{}),legs:to}});refreshSel();
 };
 $('selW').onchange=e=>{const it=S.items.find(i=>i.id===S.sel);if(!it)return;
-  pushUndo();it.w=clamp(+e.target.value,200,20000);renderEd();render3D();updateAll();syncSel()};
+  pushUndo();it.w=clamp(+e.target.value,autoFit.lengthOnly(it)&&it.w<it.h?50:200,25000);renderEd();render3D();updateAll();syncSel()};
 $('selH').onchange=e=>{const it=S.items.find(i=>i.id===S.sel);if(!it||CAT[it.type].fixH)return;
-  pushUndo();it.h=clamp(+e.target.value,80,20000);renderEd();render3D();updateAll();syncSel()};
+  pushUndo();it.h=clamp(+e.target.value,autoFit.lengthOnly(it)?(it.h>it.w?200:50):80,25000);renderEd();render3D();updateAll();syncSel()};
 $('selZ').onchange=e=>{const it=S.items.find(i=>i.id===S.sel);if(!it)return;
   pushUndo();it.hgt=clamp(+e.target.value,50,4000);renderEd();render3D();updateAll();syncSel()};
 
@@ -3985,6 +4142,8 @@ function normalize(d){
  const items=d.items.map((it,i)=>{
   if(!Object.hasOwn(CAT,it.type)||CAT[it.type].setOf)throw Error('未対応の什器が含まれています');
   const out={id:i+1,type:it.type,cx:num(it.cx,-1e6,1e6),cy:num(it.cy,-1e6,1e6),w:num(it.w,1,500000),h:num(it.h,1,500000),rot:num(it.rot??0,-36000,36000)};
+  if(it.type==='wc'&&['men','women'].includes(it.wcPlan))out.wcPlan=it.wcPlan;
+  if((it.type==='door2'&&['foyer','women'].includes(it.doorRole))||(it.type==='sdoor'&&it.doorRole==='men'))out.doorRole=it.doorRole;
   if(kayaPart(it)){
    out.kitPart=it.kitPart;
    if(typeof it.kitId==='string'&&/^[a-zA-Z0-9_-]{1,80}$/.test(it.kitId))out.kitId=it.kitId
@@ -4538,14 +4697,18 @@ const roomView=(()=>{
       if(hideFront(it))return;
       const {w,h,cx,cy,rot,type:t}=it,a=rot*rad,cat=CAT[t]||{},wood=woodOf(it),fab=fabricOf(it);
       at(cx,cy,a);
-      if(!['door','door2','sdoor','beam','kitchen','dart','plant','chair','golf'].includes(t))
+      if(!it.wcPlan&&!['door','door2','sdoor','beam','kitchen','dart','plant','chair','golf'].includes(t))
         shadeFloor(0,0,w,h,['t2','t4','t6','high','round','poker','poker10'].includes(t)?.36:.55);
       if(t==='kitchen')block(0,0,w,h,0,3,mixc(floor,'#9a9a98',.55),MAT.floor);
       else if(t==='plant')plant(it.hgt||cat.hgt||1350,w,h);
       else if(t==='storage'||t==='wc'){
         const z=Math.min(H-20,t==='storage'?2035:2100);
-        block(0,0,w,h,0,z,mixc(wall,cream,.25),MAT.wall);
-        block(0,0,w+10,h+10,z,z+30,mixc(wall,cream,.55));
+        for(const [x,y,d,e] of unitBands(it)){
+          const u=x+(d-w)/2,v=y+(e-h)/2;
+          if(it.wcPlan)shadeFloor(u,v,d,e,.55);
+          block(u,v,d,e,0,z,mixc(wall,cream,.25),MAT.wall);
+          block(u,v,d+10,e+10,z,z+30,mixc(wall,cream,.55));
+        }
       }else if(t==='reg'){
         block(0,0,w,h,0,960,wood,MAT.oak);
         block(0,0,w+25,h+25,960,1000,shade(wood,1.12),MAT.oak);
@@ -4577,12 +4740,16 @@ const roomView=(()=>{
         if(edge)start(edge);
         block(0,0,w+100,180,2035,2110,shade(wood,.7),MAT.oak);
         for(const s of [-1,1])block(s*(w/2-32),0,66,180,0,2035,shade(wood,.72),MAT.oak);
-        if(t==='sdoor'){
+        if(t==='sdoor'&&it.doorRole==='men'){
+          block(w*.5,-53,w*2,70,2050,2110,shade(wood,.67),MAT.oak);
+          block(0,-48,w-48,52,18,2035,wood,MAT.oak);
+          block(-w*.5+119,-85,38,28,870,1110,brass,MAT.metal);
+        }else if(t==='sdoor'){
           block(0,0,w,180,0,40,metal);
           for(const s of [-1,1])block(s*w*.25,s*52,w/2-50,48,40,2030,s===1?wood:shade(wood,.85),MAT.oak);
         }else{
           block(0,0,w-132,122,0,2035,wood,MAT.oak);
-          block(w*.5-140,0,42,202,930,1090,brass,MAT.metal);
+          block((it.doorRole?-1:1)*(w*.5-140),0,42,202,930,1090,brass,MAT.metal);
         }
         if(edge)start(0);
       }else if(t==='chair')stool(0,0,470,fab);
@@ -5879,6 +6046,28 @@ function floorSegments(room){
  const pts=room.outline||[[0,0],[room.W,0],[room.W,room.D],[0,room.D]];
  return pts.map((p,i)=>[p,pts[(i+1)%pts.length]])
 }
+// 茅場町の男女トイレは互い違いの形。矩形2つを1つの編集単位として扱う。
+// ここから平面・立体の輪郭、選択・衝突・自動調整の判定に同じ寸法を渡す。
+function unitBands(it){
+ const {w,h,wcPlan}=it;
+ if(it.type==='wc'&&wcPlan==='men'){
+  const y=h*805/1675;
+  return [[0,0,w*965/1160,y],[0,y,w,h-y]]
+ }
+ if(it.type==='wc'&&wcPlan==='women'){
+  const x=w*125/1340,y=h*825/1630;
+  return [[0,0,w,y],[x,y,w-x,h-y]]
+ }
+ return [[0,0,w,h]]
+}
+function solidParts(it){
+ if(!it.wcPlan)return [it];
+ const a=it.rot*Math.PI/180,c=Math.cos(a),s=Math.sin(a);
+ return unitBands(it).map(([x,y,w,h])=>{
+  const u=x+(w-it.w)/2,v=y+(h-it.h)/2;
+  return {...it,wcPlan:undefined,cx:it.cx+u*c-v*s,cy:it.cy+u*s+v*c,w,h}
+ })
+}
 function planBands(room){
  if(!room.outline)return [{x:0,y:0,w:room.W,h:room.D}];
  const edges=floorSegments(room),ys=[...new Set(room.outline.map(p=>p[1]))].sort((a,b)=>a-b),out=[];
@@ -5937,7 +6126,7 @@ function outsideFloor(it,room,margin=60){
  return !inside
 }
 
-const VENUES=[{"key":"kayabacho","name":"日本橋茅場町店","room":{"W":16350,"D":8000,"ceil":2.62,"outline":[[0,0],[6100,0],[6100,2500],[8350,2500],[8350,3890],[13100,3890],[13100,2500],[14000,2500],[14000,0],[16350,0],[16350,8000],[0,8000]],"aisle":900},"style":"as-kayabacho","source":"茅場町ダーツバー 平面図（2023年3月23日）・カウンター詳細図・ポーカー台写真","notes":"8席のカウンターと幅865mmの厨房通路を再現。背面の機器は柱の間に配置。ポーカー台は写真を参考に右奥に縦向きで仮置きし、8席で集計。天井はホール2の2.62mを採用。","items":[{"type":"dart","cx":2060,"cy":1280,"w":650,"h":3760,"rot":270},{"type":"dart","cx":2060,"cy":2630,"w":650,"h":3760,"rot":270},{"type":"dart","cx":2060,"cy":3980,"w":650,"h":3760,"rot":270},{"type":"dart","cx":2060,"cy":5330,"w":650,"h":3760,"rot":270},{"type":"pillar","cx":2260,"cy":390,"w":1000,"h":780,"rot":0},{"type":"pillar","cx":5790,"cy":1585,"w":620,"h":650,"rot":0},{"type":"pillar","cx":2335,"cy":7525,"w":950,"h":950,"rot":0},{"type":"storage","cx":1965,"cy":7140,"w":3930,"h":1720,"rot":0},{"type":"swall","cx":1545,"cy":6240,"w":3090,"h":80,"rot":0},{"type":"swall","cx":3950,"cy":7100,"w":80,"h":1800,"rot":0},{"type":"door2","cx":3500,"cy":6240,"w":735,"h":100,"rot":0},{"type":"t4","cx":6240,"cy":3140,"w":1000,"h":600,"rot":90},{"type":"t4","cx":6240,"cy":4790,"w":1000,"h":600,"rot":90},{"type":"t4","cx":4570,"cy":6720,"w":1000,"h":600,"rot":0},{"type":"t6","cx":6400,"cy":6720,"w":1500,"h":600,"rot":0},{"type":"door","cx":9090,"cy":3890,"w":875,"h":150,"rot":0},{"type":"pillar","cx":8375,"cy":7530,"w":850,"h":940,"rot":0},{"type":"pillar","cx":13705,"cy":7530,"w":850,"h":940,"rot":0},{"type":"counter","cx":11195,"cy":5330,"w":5770,"h":720,"rot":180,"kitId":"kayabacho-original","kitPart":"bar"},{"type":"reg","cx":9270,"cy":6070,"w":1750,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"register"},{"type":"fridge2","cx":10745,"cy":6070,"w":1200,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"frontCold"},{"type":"sink1","cx":11570,"cy":6070,"w":450,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"sinkOne"},{"type":"ice","cx":12295,"cy":6070,"w":1000,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"ice"},{"type":"sink2","cx":13395,"cy":6070,"w":1200,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"sinkTwo"},{"type":"kitchen","cx":11195,"cy":6802.5,"w":5600,"h":865,"rot":0,"kitId":"kayabacho-original","kitPart":"aisle"},{"type":"showcase","cx":9265,"cy":7560,"w":900,"h":650,"rot":180,"kitId":"kayabacho-original","kitPart":"glass"},{"type":"fridge2","cx":10315,"cy":7535,"w":1200,"h":600,"rot":180,"kitId":"kayabacho-original","kitPart":"backCold"},{"type":"freezer2","cx":11365,"cy":7535,"w":900,"h":600,"rot":180,"kitId":"kayabacho-original","kitPart":"backFrozen"},{"type":"cookStation","cx":12190,"cy":7535,"w":750,"h":600,"rot":180,"kitId":"kayabacho-original","kitPart":"heat"},{"type":"pillar","cx":14380,"cy":390,"w":760,"h":780,"rot":0},{"type":"wc","cx":14475,"cy":1625,"w":950,"h":1650,"rot":0},{"type":"wc","cx":15670,"cy":770,"w":1360,"h":1540,"rot":0},{"type":"swall","cx":14170,"cy":2490,"w":340,"h":80,"rot":0},{"type":"swall","cx":15140,"cy":3170,"w":100,"h":1440,"rot":0},{"type":"swall","cx":15315,"cy":3850,"w":250,"h":80,"rot":0},{"type":"door2","cx":14715,"cy":2490,"w":685,"h":100,"rot":0},{"type":"door2","cx":15770,"cy":1570,"w":735,"h":100,"rot":0},{"type":"door2","cx":15860,"cy":3850,"w":735,"h":100,"rot":0},{"type":"t4","cx":14080,"cy":3290,"w":1200,"h":700,"rot":90},{"type":"poker","cx":15180,"cy":6070,"w":2000,"h":900,"rot":270}]},{"key":"kagurazaka","name":"神楽坂店","style":"as-kagurazaka","room":{"W":21900,"D":9200,"ceil":2.56,"aisle":900,"outline":[[0,4500],[12850,4500],[12850,0],[15500,0],[15500,200],[18000,200],[18000,400],[19500,400],[19500,700],[21900,700],[21900,4100],[19500,4100],[19500,9200],[5500,9200],[5500,8500],[3700,8500],[3700,7000],[0,7000]]},"items":[{"type":"swall","cx":3325,"cy":4550,"w":5650,"h":100,"rot":0},{"type":"swall","cx":2750,"cy":6950,"w":5500,"h":100,"rot":0},{"type":"swall","cx":3750,"cy":7750,"w":100,"h":1500,"rot":0},{"type":"swall","cx":4650,"cy":8450,"w":1700,"h":100,"rot":0},{"type":"swall","cx":5550,"cy":8450,"w":100,"h":1500,"rot":0},{"type":"door2","cx":5550,"cy":7350,"w":700,"h":100,"rot":90},{"type":"swall","cx":6050,"cy":7050,"w":900,"h":100,"rot":0},{"type":"swall","cx":6500,"cy":7885,"w":100,"h":1570,"rot":0},{"type":"pillar","cx":250,"cy":4750,"w":500,"h":500,"rot":0},{"type":"storage","cx":4650,"cy":7700,"w":1700,"h":1400,"rot":0},{"type":"sink1","cx":4850,"cy":8100,"w":600,"h":600,"rot":0},{"type":"rect","cx":6025,"cy":8750,"w":850,"h":660,"rot":0,"hgt":1700},{"type":"door","cx":80,"cy":6100,"w":1200,"h":160,"rot":90},{"type":"door2","cx":465,"cy":6950,"w":750,"h":100,"rot":180},{"type":"door2","cx":5900,"cy":6970,"w":800,"h":120,"rot":0},{"type":"pillar","cx":6550,"cy":4750,"w":800,"h":500,"rot":0},{"type":"pillar","cx":6675,"cy":8935,"w":450,"h":530,"rot":0},{"type":"pillar","cx":13110,"cy":4750,"w":720,"h":500,"rot":0},{"type":"pillar","cx":13110,"cy":8935,"w":720,"h":530,"rot":0},{"type":"dart","cx":7320,"cy":7040,"w":650,"h":3760,"rot":180},{"type":"dart","cx":8570,"cy":7040,"w":650,"h":3760,"rot":180},{"type":"dart","cx":9820,"cy":7040,"w":650,"h":3760,"rot":180},{"type":"round0","cx":7945,"cy":5770,"w":400,"h":400,"rot":0},{"type":"round0","cx":9195,"cy":5770,"w":400,"h":400,"rot":0},{"type":"t4","cx":11400,"cy":6600,"w":900,"h":600,"rot":90},{"type":"t6","cx":11400,"cy":8170,"w":1350,"h":600,"rot":90},{"type":"swall","cx":12900,"cy":2150,"w":100,"h":3000,"rot":0},{"type":"swall","cx":12900,"cy":4475,"w":100,"h":50,"rot":0},{"type":"door2","cx":12925,"cy":4050,"w":800,"h":150,"rot":90},{"type":"swall","cx":16700,"cy":250,"w":2400,"h":100,"rot":0},{"type":"swall","cx":18400,"cy":450,"w":800,"h":100,"rot":0},{"type":"swall","cx":15450,"cy":150,"w":100,"h":300,"rot":0},{"type":"swall","cx":17950,"cy":350,"w":100,"h":300,"rot":0},{"type":"swall","cx":20700,"cy":750,"w":2400,"h":100,"rot":0},{"type":"swall","cx":20710,"cy":4050,"w":2380,"h":100,"rot":0},{"type":"swall","cx":19450,"cy":4245,"w":100,"h":290,"rot":0},{"type":"pillar","cx":13175,"cy":325,"w":650,"h":650,"rot":0},{"type":"pillar","cx":19150,"cy":710,"w":700,"h":620,"rot":0},{"type":"pillar","cx":19150,"cy":4690,"w":700,"h":600,"rot":0},{"type":"pillar","cx":19150,"cy":8935,"w":700,"h":530,"rot":0},{"type":"dart","cx":15150,"cy":1130,"w":650,"h":3760,"rot":270},{"type":"dart","cx":15150,"cy":2480,"w":650,"h":3760,"rot":270},{"type":"dart","cx":15150,"cy":3830,"w":650,"h":3760,"rot":270},{"type":"round0","cx":16570,"cy":1805,"w":400,"h":400,"rot":0},{"type":"round0","cx":16570,"cy":3155,"w":400,"h":400,"rot":0},{"type":"counter","cx":17925,"cy":700,"w":1750,"h":360,"rot":0,"seatCount":4},{"type":"counter","cx":19200,"cy":1660,"w":1270,"h":350,"rot":90,"seatCount":2,"seatShift":210},{"type":"counter","cx":19200,"cy":3770,"w":1200,"h":350,"rot":90,"seatCount":2},{"type":"t4","cx":17900,"cy":3460,"w":900,"h":600,"rot":0},{"type":"swall","cx":19460,"cy":1680,"w":120,"h":1320,"rot":0},{"type":"swall","cx":19460,"cy":3620,"w":120,"h":960,"rot":0},{"type":"door2","cx":19460,"cy":2740,"w":800,"h":120,"rot":90},{"type":"wc","cx":20700,"cy":1350,"w":1100,"h":2200,"rot":90},{"type":"wc","cx":21150,"cy":2950,"w":1300,"h":2100,"rot":0},{"type":"door2","cx":20000,"cy":1900,"w":710,"h":100,"rot":0},{"type":"door2","cx":20500,"cy":2550,"w":710,"h":100,"rot":90},{"type":"sink1","cx":19975,"cy":3565,"w":750,"h":730,"rot":0},{"type":"t4","cx":15340,"cy":5175,"w":900,"h":600,"rot":90},{"type":"t4","cx":17540,"cy":5175,"w":900,"h":600,"rot":90},{"type":"rect","cx":13125,"cy":5200,"w":450,"h":300,"rot":0,"hgt":1200},{"type":"rect","cx":13660,"cy":4755,"w":320,"h":390,"rot":0,"hgt":1200},{"type":"counter","cx":15575,"cy":6830,"w":5600,"h":400,"rot":180,"seatCount":11},{"type":"counter0","cx":12975,"cy":7330,"w":600,"h":400,"rot":90},{"type":"work","cx":13850,"cy":7330,"w":1350,"h":600,"rot":0},{"type":"fridge2","cx":15125,"cy":7330,"w":1200,"h":600,"rot":0},{"type":"sink1","cx":15950,"cy":7330,"w":450,"h":600,"rot":0},{"type":"ice","cx":16675,"cy":7330,"w":1000,"h":600,"rot":0},{"type":"sink2","cx":17775,"cy":7330,"w":1200,"h":600,"rot":0},{"type":"kitchen","cx":15975,"cy":8055,"w":5600,"h":850,"rot":0},{"type":"freezer","cx":13787,"cy":8780,"w":574,"h":600,"rot":0,"hgt":845},{"type":"work","cx":15025,"cy":8780,"w":1800,"h":600,"rot":0},{"type":"fridge","cx":16825,"cy":8780,"w":1800,"h":600,"rot":0},{"type":"cookStation","cx":18325,"cy":8855,"w":900,"h":450,"rot":0},{"type":"door2","cx":18775,"cy":6960,"w":800,"h":120,"rot":0},{"type":"door2","cx":13075,"cy":8030,"w":760,"h":100,"rot":90},{"type":"swall","rot":0,"cx":9850,"cy":4550,"w":5800,"h":100},{"type":"swall","rot":0,"cx":19450,"cy":6830,"w":100,"h":3680}],"source":"改修図・厨房設備図（2018年11月）／ 2026年1月の防災用平面図と照合","notes":"斜めの外壁は段状に近似し、天井高は客席の2.56mを採用。奥の客席は椅子記号が11脚で、席数表記の12席を優先しました。ダーツレーンは図面の約3.6mを3.76mで表示。"},{"key":"koenji","name":"高円寺店","style":"as-koenji","room":{"W":19800,"D":9050,"ceil":2.8,"aisle":900,"outline":[[0,2320],[1230,2320],[1230,660],[2485,660],[2485,0],[8090,0],[8090,1690],[12760,1690],[12760,0],[19800,0],[19800,5500],[9600,5500],[9600,9050],[3790,9050],[3790,6755],[1655,6755],[1655,9050],[0,9050]]},"items":[{"type":"door","cx":8800,"cy":1690,"w":950,"h":120,"rot":0},{"type":"sdoor","cx":1655,"cy":7890,"w":1000,"h":120,"rot":90},{"type":"counter","cx":5690,"cy":2815,"w":5000,"h":650,"rot":0,"seatCount":7},{"type":"sink2","cx":3790,"cy":2190,"w":1200,"h":600,"rot":180},{"type":"ice","cx":4890,"cy":2190,"w":1000,"h":600,"rot":180},{"type":"sink1","cx":5615,"cy":2190,"w":450,"h":600,"rot":180},{"type":"work","cx":6290,"cy":2190,"w":900,"h":600,"rot":180},{"type":"work","cx":6940,"cy":2290,"w":400,"h":400,"rot":180},{"type":"kitchen","cx":5640,"cy":1385,"w":4900,"h":1010,"rot":0},{"type":"cookStation","cx":2785,"cy":730,"w":1200,"h":600,"rot":270},{"type":"fridge","cx":5260,"cy":530,"w":1800,"h":600,"rot":0},{"type":"showcase","cx":6610,"cy":555,"w":900,"h":650,"rot":0},{"type":"freezer2","cx":7347,"cy":512,"w":574,"h":564,"rot":0},{"type":"t4","cx":10220,"cy":2235,"w":900,"h":600,"rot":90},{"type":"t4","cx":12060,"cy":2235,"w":900,"h":600,"rot":90},{"type":"t4","cx":10710,"cy":4890,"w":900,"h":600,"rot":90},{"type":"t4","cx":12545,"cy":4890,"w":900,"h":600,"rot":90},{"type":"t4","cx":14605,"cy":1125,"w":900,"h":600,"rot":0},{"type":"t4","cx":14605,"cy":2815,"w":900,"h":600,"rot":0},{"type":"t4","cx":14605,"cy":4480,"w":900,"h":600,"rot":0},{"type":"dart","cx":17625,"cy":1200,"w":700,"h":3760,"rot":90},{"type":"dart","cx":17625,"cy":2750,"w":700,"h":3760,"rot":90},{"type":"dart","cx":17625,"cy":4300,"w":700,"h":3760,"rot":90},{"type":"dart","cx":8180,"cy":6910,"w":700,"h":3760,"rot":180},{"type":"dart","cx":6630,"cy":6910,"w":700,"h":3760,"rot":180},{"type":"dart","cx":5080,"cy":6910,"w":700,"h":3760,"rot":180},{"type":"storage","cx":1795,"cy":1490,"w":1130,"h":1660,"rot":0},{"type":"swall","cx":2425,"cy":995,"w":120,"h":670,"rot":0},{"type":"swall","cx":2775,"cy":1395,"w":830,"h":130,"rot":0},{"type":"swall","cx":3135,"cy":3558,"w":110,"h":4194,"rot":0},{"type":"swall","cx":8140,"cy":2090,"w":100,"h":800,"rot":0},{"type":"door2","cx":2590,"cy":2375,"w":875,"h":110,"rot":0},{"type":"wc","cx":1105,"cy":3240,"w":1650,"h":1950,"rot":270},{"type":"wc","cx":1105,"cy":4860,"w":1590,"h":1950,"rot":270},{"type":"door2","cx":2025,"cy":2925,"w":875,"h":110,"rot":270},{"type":"door2","cx":2025,"cy":4630,"w":875,"h":110,"rot":270},{"type":"storage","cx":13410,"cy":1070,"w":1300,"h":1240,"rot":0},{"type":"door2","cx":13275,"cy":1640,"w":875,"h":100,"rot":0},{"type":"pillar","cx":4150,"cy":270,"w":400,"h":360,"rot":0},{"type":"pillar","cx":9360,"cy":5250,"w":400,"h":400,"rot":0},{"type":"pillar","cx":13850,"cy":5250,"w":400,"h":400,"rot":0},{"type":"pillar","cx":13850,"cy":270,"w":400,"h":360,"rot":0},{"type":"pillar","cx":19550,"cy":270,"w":360,"h":360,"rot":0},{"type":"pillar","cx":19550,"cy":5250,"w":360,"h":360,"rot":0},{"type":"pillar","cx":4150,"cy":8790,"w":400,"h":370,"rot":0},{"type":"pillar","cx":9350,"cy":8790,"w":370,"h":370,"rot":0},{"type":"pillar","cx":265,"cy":8790,"w":370,"h":370,"rot":0}],"source":"A's高円寺店 改修工事図面 平面図 01（2020年5月27日、1/50）","notes":"カウンター7席と4名卓7卓。階段側を入口、エレベーター側を引き戸にし、天井高は客席の2.8mを採用。休憩室は倉庫、飲料機器は作業台の記号で表示しています。"},{"key":"suidobashi","name":"水道橋店","style":"as-suidobashi","room":{"W":12600,"D":13050,"ceil":3.17,"aisle":900,"outline":[[0,0],[8300,0],[8300,2700],[12200,2700],[12200,5100],[12600,5100],[12600,11050],[11840,11050],[11840,11350],[11340,11350],[11340,11650],[11040,11650],[11040,11950],[10840,11950],[10840,12250],[10710,12250],[10710,12550],[10630,12550],[10630,12850],[10600,12850],[10600,13050],[6500,13050],[6500,12650],[2700,12650],[2700,11450],[0,11450]]},"items":[{"type":"pillar","cx":310,"cy":310,"w":620,"h":620},{"type":"swall","cx":315,"cy":2557.5,"w":630,"h":3875},{"type":"pillar","cx":310,"cy":4845,"w":620,"h":700},{"type":"pillar","cx":6100,"cy":310,"w":700,"h":620},{"type":"swall","cx":7375,"cy":297.5,"w":1850,"h":595},{"type":"pillar","cx":6100,"cy":4845,"w":700,"h":700},{"type":"pillar","cx":8847.5,"cy":3840,"w":2275,"h":2280},{"type":"pillar","cx":11887.5,"cy":4797.5,"w":625,"h":605},{"type":"swall","cx":12237.5,"cy":5147.5,"w":75,"h":95},{"type":"swall","cx":11887.5,"cy":5147.5,"w":625,"h":95},{"type":"swall","cx":10592.5,"cy":4432.5,"w":1215,"h":105},{"type":"swall","cx":10592.5,"cy":4642.5,"w":1215,"h":315},{"type":"door2","cx":11250,"cy":4790,"w":640,"h":100,"rot":90},{"type":"door","cx":11385,"cy":2810,"w":875,"h":180,"rot":0},{"type":"door2","cx":11257.5,"cy":5687.5,"w":875,"h":115,"rot":90},{"type":"wc","cx":11955,"cy":6120,"w":990,"h":1750},{"type":"wc","cx":10775,"cy":7205,"w":1350,"h":1800},{"type":"door2","cx":10742.5,"cy":6245,"w":875,"h":120},{"type":"swall","cx":10865,"cy":8185,"w":1530,"h":160},{"type":"swall","cx":11540,"cy":7552.5,"w":180,"h":1105},{"type":"swall","cx":12095,"cy":7077.5,"w":930,"h":155},{"type":"swall","cx":10470,"cy":11025,"w":160,"h":3650},{"type":"swall","cx":11500,"cy":10972.5,"w":1900,"h":75},{"type":"door2","cx":10470,"cy":8762.5,"w":875,"h":160,"rot":90},{"type":"swall","cx":3097.5,"cy":11372.5,"w":795,"h":125},{"type":"swall","cx":5760,"cy":11372.5,"w":1030,"h":125},{"type":"swall","cx":6220,"cy":11697.5,"w":110,"h":525},{"type":"sdoor","cx":4370,"cy":11372.5,"w":1750,"h":125},{"type":"storage","cx":4192.5,"cy":11980,"w":2985,"h":1090},{"type":"pillar","cx":6160,"cy":12305,"w":950,"h":690},{"type":"t4","cx":1835,"cy":930,"w":900,"h":600,"rot":90},{"type":"t4","cx":1835,"cy":2530,"w":900,"h":600,"rot":90},{"type":"t4","cx":1835,"cy":4130,"w":900,"h":600,"rot":90},{"type":"t4","cx":3785,"cy":1335,"w":900,"h":600},{"type":"t4","cx":3785,"cy":3735,"w":900,"h":600},{"type":"round0","cx":1570,"cy":6040,"w":750,"h":750},{"type":"round0","cx":3800,"cy":6040,"w":750,"h":750},{"type":"counter","cx":5450,"cy":2685,"w":5000,"h":600,"rot":90,"seatCount":7},{"type":"counter","cx":7020,"cy":6785,"w":3740,"h":600,"rot":0,"seatCount":5,"seatGap":205},{"type":"door2","cx":5415,"cy":5840,"w":1290,"h":130,"rot":90},{"type":"door2","cx":8855,"cy":5430,"w":900,"h":90,"rot":90},{"type":"fridge","cx":6050,"cy":1240,"w":1200,"h":600,"rot":270},{"type":"ice","cx":6050,"cy":2340,"w":1000,"h":600,"rot":270},{"type":"sink1","cx":6050,"cy":3065,"w":450,"h":600,"rot":270},{"type":"work","cx":6050,"cy":3890,"w":1200,"h":600,"rot":270},{"type":"freezer","cx":7880,"cy":1000,"w":574,"h":564,"rot":90,"hgt":845},{"type":"cookStation","cx":7865,"cy":1950,"w":1200,"h":600,"rot":90},{"type":"shelf","cx":7485,"cy":3480,"w":1200,"h":450,"rot":90},{"type":"showcase","cx":7485,"cy":4530,"w":900,"h":450,"rot":90,"hgt":1880},{"type":"sink2","cx":7265,"cy":6185,"w":1200,"h":600,"rot":180},{"type":"work","cx":8090,"cy":6185,"w":450,"h":600,"rot":180},{"type":"reg","cx":8545,"cy":6185,"w":450,"h":450,"rot":180},{"type":"kitchen","cx":6805,"cy":2557.5,"w":910,"h":3875},{"type":"kitchen","cx":6855,"cy":5190,"w":810,"h":1390},{"type":"kitchen","cx":8035,"cy":5432.5,"w":1550,"h":905},{"type":"dart","cx":710,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":1940,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":3170,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":4400,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":5630,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":6980,"cy":10970,"w":650,"h":3760,"rot":180},{"type":"dart","cx":8210,"cy":10970,"w":650,"h":3760,"rot":180},{"type":"dart","cx":9910,"cy":10970,"w":650,"h":3760,"rot":180},{"type":"sofa","cx":11915,"cy":8590,"w":1000,"h":600,"rot":0,"seatCount":2},{"type":"sofa","cx":11730,"cy":10610,"w":1400,"h":600,"rot":180,"seatCount":3},{"type":"sofa","cx":10790,"cy":10510,"w":480,"h":400,"rot":180,"seatCount":1},{"type":"rect","cx":11730,"cy":9690,"w":1400,"h":700,"rot":0,"seatCount":0,"hgt":630}],"source":"水道橋店 深夜営業 最終図面（2023年2月16日）・カラオケ個室の造作原案","notes":"テーブル20席、カウンター12席、個室は仮に6席。丸卓2台は席数不明のため未算入。天井高は3.17m。右下の曲面を段状に近似し、寸法から算出した面積は約142.9㎡です。図面の面積表は146.05㎡です。"},{"key":"otsuka","name":"大塚店","room":{"W":19350,"D":6700,"ceil":2.7,"outline":[[0,0],[19350,0],[19350,6350],[17600,6350],[17600,4730],[14000,4730],[14000,6700],[0,6700]],"aisle":900},"style":"as-otsuka","source":"大塚ダーツバー 平面図「正面10脚・ポーカー2台」（2026年10月変更資料）","notes":"正面カウンター10席と縦向きのポーカー台2台。別の修正図では1台のため、どちらの案も選べます。天井高は仮に2.7m、ポーカーは1台8席で集計。","items":[{"type":"dart","cx":1900,"cy":1320,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":2670,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":4020,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":5370,"w":650,"h":3760,"rot":270},{"type":"round0","cx":4050,"cy":530,"w":650,"h":650,"rot":0},{"type":"round0","cx":4050,"cy":3340,"w":650,"h":650,"rot":0},{"type":"t4","cx":5840,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":5840,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t6","cx":5850,"cy":5670,"w":1200,"h":600,"rot":90},{"type":"t6","cx":7910,"cy":5670,"w":1500,"h":600,"rot":90},{"type":"pillar","cx":275,"cy":120,"w":550,"h":240,"rot":0},{"type":"pillar","cx":235,"cy":6570,"w":470,"h":260,"rot":0},{"type":"pillar","cx":5860,"cy":125,"w":720,"h":250,"rot":0},{"type":"pillar","cx":5860,"cy":6580,"w":720,"h":240,"rot":0},{"type":"pillar","cx":17465,"cy":100,"w":690,"h":200,"rot":0},{"type":"swall","cx":4815,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"swall","cx":6885,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"shelf","cx":4582.5,"cy":5957.5,"w":345,"h":815,"rot":0},{"type":"door2","cx":0,"cy":4320,"w":720,"h":120,"rot":270},{"type":"counter","cx":11871,"cy":2282.5,"w":5542,"h":565,"rot":0,"seatCount":10,"seatGap":230},{"type":"counter0","cx":14377,"cy":1700,"w":530,"h":600,"rot":0},{"type":"showcase","cx":9642,"cy":325,"w":900,"h":650,"rot":0},{"type":"fridge2","cx":10692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"shelf","cx":11692,"cy":480,"w":800,"h":340,"rot":0},{"type":"fridge2","cx":12692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"work","cx":13592,"cy":425,"w":600,"h":450,"rot":0},{"type":"cookStation","cx":14227,"cy":350,"w":670,"h":600,"rot":0},{"type":"kitchen","cx":11877,"cy":1025,"w":5370,"h":750,"rot":0},{"type":"reg","cx":9842,"cy":1700,"w":1300,"h":600,"rot":180},{"type":"fridge2","cx":10942,"cy":1700,"w":900,"h":600,"rot":180},{"type":"sink1","cx":11617,"cy":1700,"w":450,"h":600,"rot":180},{"type":"ice","cx":12342,"cy":1700,"w":1000,"h":600,"rot":180},{"type":"sink2","cx":13442,"cy":1700,"w":1200,"h":600,"rot":180},{"type":"poker","cx":16240,"cy":1710,"w":2130,"h":1060,"rot":270},{"type":"poker","cx":18240,"cy":1710,"w":2130,"h":1060,"rot":270},{"type":"swall","cx":16435,"cy":3657.5,"w":5830,"h":135,"rot":0},{"type":"swall","cx":9000,"cy":5360,"w":80,"h":2680,"rot":0},{"type":"swall","cx":10380,"cy":4055,"w":2680,"h":70,"rot":0},{"type":"wc","cx":9597.5,"cy":4740,"w":1115,"h":1300,"rot":0},{"type":"door2","cx":10155,"cy":4450,"w":645,"h":100,"rot":90},{"type":"wc","cx":10020,"cy":6080,"w":1960,"h":1240,"rot":0},{"type":"door2","cx":10630,"cy":5430,"w":630,"h":100,"rot":0},{"type":"swall","cx":11040,"cy":5815,"w":80,"h":1770,"rot":0},{"type":"swall","cx":11720,"cy":4980,"w":1280,"h":100,"rot":0},{"type":"swall","cx":13480,"cy":4980,"w":760,"h":100,"rot":0},{"type":"door2","cx":12730,"cy":4980,"w":670,"h":100,"rot":0},{"type":"storage","cx":12415,"cy":5865,"w":2670,"h":1670,"rot":0},{"type":"swall","cx":13870,"cy":5697.5,"w":140,"h":2005,"rot":0},{"type":"door","cx":14520,"cy":4730,"w":970,"h":120,"rot":0},{"type":"swall","cx":17645,"cy":5435,"w":90,"h":1830,"rot":0},{"type":"storage","cx":18520,"cy":5080,"w":1660,"h":2540,"rot":0},{"type":"door2","cx":17645,"cy":4150,"w":710,"h":100,"rot":90}]},{"key":"otsuka-1","name":"大塚店","room":{"W":19350,"D":6700,"ceil":2.7,"outline":[[0,0],[19350,0],[19350,6350],[17600,6350],[17600,4730],[14000,4730],[14000,6700],[0,6700]],"aisle":900},"style":"as-otsuka","source":"営業所平面図（大塚店）修正（2026年10月変更資料）","notes":"カウンター正面7席と側面2席。ポーカー台1台を横向きにした修正図の配置です。天井高は仮に2.7m、ポーカーは8席で集計。","items":[{"type":"dart","cx":1900,"cy":1320,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":2670,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":4020,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":5370,"w":650,"h":3760,"rot":270},{"type":"round0","cx":4050,"cy":530,"w":650,"h":650,"rot":0},{"type":"round0","cx":4050,"cy":3340,"w":650,"h":650,"rot":0},{"type":"t4","cx":5840,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":5840,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t6","cx":5850,"cy":5670,"w":1200,"h":600,"rot":90},{"type":"t6","cx":7910,"cy":5670,"w":1500,"h":600,"rot":90},{"type":"pillar","cx":275,"cy":120,"w":550,"h":240,"rot":0},{"type":"pillar","cx":235,"cy":6570,"w":470,"h":260,"rot":0},{"type":"pillar","cx":5860,"cy":125,"w":720,"h":250,"rot":0},{"type":"pillar","cx":5860,"cy":6580,"w":720,"h":240,"rot":0},{"type":"pillar","cx":17465,"cy":100,"w":690,"h":200,"rot":0},{"type":"swall","cx":4815,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"swall","cx":6885,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"shelf","cx":4582.5,"cy":5957.5,"w":345,"h":815,"rot":0},{"type":"door2","cx":0,"cy":4320,"w":720,"h":120,"rot":270},{"type":"showcase","cx":9642,"cy":325,"w":900,"h":650,"rot":0},{"type":"fridge2","cx":10692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"shelf","cx":11692,"cy":480,"w":800,"h":340,"rot":0},{"type":"fridge2","cx":12692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"work","cx":13592,"cy":425,"w":600,"h":450,"rot":0},{"type":"cookStation","cx":14227,"cy":350,"w":670,"h":600,"rot":0},{"type":"kitchen","cx":11877,"cy":1025,"w":5370,"h":750,"rot":0},{"type":"reg","cx":9842,"cy":1700,"w":1300,"h":600,"rot":180},{"type":"fridge2","cx":10942,"cy":1700,"w":900,"h":600,"rot":180},{"type":"sink1","cx":11617,"cy":1700,"w":450,"h":600,"rot":180},{"type":"ice","cx":12342,"cy":1700,"w":1000,"h":600,"rot":180},{"type":"sink2","cx":13442,"cy":1700,"w":1200,"h":600,"rot":180},{"type":"swall","cx":16435,"cy":3657.5,"w":5830,"h":135,"rot":0},{"type":"swall","cx":9000,"cy":5360,"w":80,"h":2680,"rot":0},{"type":"swall","cx":10380,"cy":4055,"w":2680,"h":70,"rot":0},{"type":"wc","cx":9597.5,"cy":4740,"w":1115,"h":1300,"rot":0},{"type":"door2","cx":10155,"cy":4450,"w":645,"h":100,"rot":90},{"type":"wc","cx":10020,"cy":6080,"w":1960,"h":1240,"rot":0},{"type":"door2","cx":10630,"cy":5430,"w":630,"h":100,"rot":0},{"type":"swall","cx":11040,"cy":5815,"w":80,"h":1770,"rot":0},{"type":"swall","cx":11720,"cy":4980,"w":1280,"h":100,"rot":0},{"type":"swall","cx":13480,"cy":4980,"w":760,"h":100,"rot":0},{"type":"door2","cx":12730,"cy":4980,"w":670,"h":100,"rot":0},{"type":"storage","cx":12415,"cy":5865,"w":2670,"h":1670,"rot":0},{"type":"swall","cx":13870,"cy":5697.5,"w":140,"h":2005,"rot":0},{"type":"door","cx":14520,"cy":4730,"w":970,"h":120,"rot":0},{"type":"swall","cx":17645,"cy":5435,"w":90,"h":1830,"rot":0},{"type":"storage","cx":18520,"cy":5080,"w":1660,"h":2540,"rot":0},{"type":"door2","cx":17645,"cy":4150,"w":710,"h":100,"rot":90},{"type":"counter","cx":11606,"cy":2282.5,"w":5012,"h":565,"rot":0,"seatCount":7,"seatGap":230},{"type":"counter","cx":14377,"cy":1982.5,"w":1165,"h":530,"rot":270,"seatCount":2,"seatGap":230},{"type":"poker","cx":16950,"cy":1470,"w":2130,"h":1060,"rot":0}]}];
+const VENUES=[{"key":"kayabacho","name":"日本橋茅場町店","room":{"W":16350,"D":8000,"ceil":2.62,"outline":[[0,0],[6100,0],[6100,2500],[8350,2500],[8350,3890],[13100,3890],[13100,2500],[14000,2500],[14000,0],[16350,0],[16350,8000],[0,8000]],"aisle":900},"style":"as-kayabacho","source":"茅場町ダーツバー 平面図（2023年3月23日）・求積図（4月27日）・カウンター詳細図・ポーカー台写真","notes":"右上のトイレは前室に入って左が男子、正面が女子です。カウンター8席、厨房通路は幅865mm。背面の機器は柱の間に配置。ポーカー台は写真を参考に右奥に縦向きで仮置きし、8席で集計。天井はホール2の2.62mを採用。","items":[{"type":"dart","cx":2060,"cy":1280,"w":650,"h":3760,"rot":270},{"type":"dart","cx":2060,"cy":2630,"w":650,"h":3760,"rot":270},{"type":"dart","cx":2060,"cy":3980,"w":650,"h":3760,"rot":270},{"type":"dart","cx":2060,"cy":5330,"w":650,"h":3760,"rot":270},{"type":"pillar","cx":2260,"cy":390,"w":1000,"h":780,"rot":0},{"type":"pillar","cx":5790,"cy":1585,"w":620,"h":650,"rot":0},{"type":"pillar","cx":2335,"cy":7525,"w":950,"h":950,"rot":0},{"type":"storage","cx":1965,"cy":7140,"w":3930,"h":1720,"rot":0},{"type":"swall","cx":1545,"cy":6240,"w":3090,"h":80,"rot":0},{"type":"swall","cx":3950,"cy":7100,"w":80,"h":1800,"rot":0},{"type":"door2","cx":3500,"cy":6240,"w":735,"h":100,"rot":0},{"type":"t4","cx":6240,"cy":3140,"w":1000,"h":600,"rot":90},{"type":"t4","cx":6240,"cy":4790,"w":1000,"h":600,"rot":90},{"type":"t4","cx":4570,"cy":6720,"w":1000,"h":600,"rot":0},{"type":"t6","cx":6400,"cy":6720,"w":1500,"h":600,"rot":0},{"type":"door","cx":9090,"cy":3890,"w":875,"h":150,"rot":0},{"type":"pillar","cx":8375,"cy":7530,"w":850,"h":940,"rot":0},{"type":"pillar","cx":13705,"cy":7530,"w":850,"h":940,"rot":0},{"type":"counter","cx":11195,"cy":5330,"w":5770,"h":720,"rot":180,"kitId":"kayabacho-original","kitPart":"bar"},{"type":"reg","cx":9270,"cy":6070,"w":1750,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"register"},{"type":"fridge2","cx":10745,"cy":6070,"w":1200,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"frontCold"},{"type":"sink1","cx":11570,"cy":6070,"w":450,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"sinkOne"},{"type":"ice","cx":12295,"cy":6070,"w":1000,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"ice"},{"type":"sink2","cx":13395,"cy":6070,"w":1200,"h":600,"rot":0,"kitId":"kayabacho-original","kitPart":"sinkTwo"},{"type":"kitchen","cx":11195,"cy":6802.5,"w":5600,"h":865,"rot":0,"kitId":"kayabacho-original","kitPart":"aisle"},{"type":"showcase","cx":9265,"cy":7560,"w":900,"h":650,"rot":180,"kitId":"kayabacho-original","kitPart":"glass"},{"type":"fridge2","cx":10315,"cy":7535,"w":1200,"h":600,"rot":180,"kitId":"kayabacho-original","kitPart":"backCold"},{"type":"freezer2","cx":11365,"cy":7535,"w":900,"h":600,"rot":180,"kitId":"kayabacho-original","kitPart":"backFrozen"},{"type":"cookStation","cx":12190,"cy":7535,"w":750,"h":600,"rot":180,"kitId":"kayabacho-original","kitPart":"heat"},{"type":"pillar","cx":14420,"cy":412.5,"w":840,"h":825,"rot":0},{"type":"wc","cx":14580,"cy":1662.5,"w":1160,"h":1675,"rot":0,"wcPlan":"men"},{"type":"wc","cx":15510,"cy":815,"w":1340,"h":1630,"rot":0,"wcPlan":"women"},{"type":"swall","cx":14545,"cy":2535,"w":1090,"h":70,"rot":0},{"type":"swall","cx":15125,"cy":3195,"w":70,"h":1390,"rot":0},{"type":"swall","cx":15287.5,"cy":3855,"w":255,"h":70,"rot":0},{"type":"swall","cx":16165,"cy":3855,"w":30,"h":70,"rot":0},{"type":"swall","cx":16265,"cy":1945,"w":170,"h":3890,"rot":0},{"type":"sdoor","cx":15160,"cy":2020,"w":780,"h":70,"rot":90,"doorRole":"men"},{"type":"door2","cx":15812.5,"cy":1595,"w":735,"h":70,"rot":0,"doorRole":"women"},{"type":"door2","cx":15782.5,"cy":3855,"w":735,"h":70,"rot":0,"doorRole":"foyer"},{"type":"t4","cx":14080,"cy":3290,"w":1200,"h":700,"rot":90},{"type":"poker","cx":15180,"cy":6070,"w":2000,"h":900,"rot":270}]},{"key":"kagurazaka","name":"神楽坂店","style":"as-kagurazaka","room":{"W":21900,"D":9200,"ceil":2.56,"aisle":900,"outline":[[0,4500],[12850,4500],[12850,0],[15500,0],[15500,200],[18000,200],[18000,400],[19500,400],[19500,700],[21900,700],[21900,4100],[19500,4100],[19500,9200],[5500,9200],[5500,8500],[3700,8500],[3700,7000],[0,7000]]},"items":[{"type":"swall","cx":3325,"cy":4550,"w":5650,"h":100,"rot":0},{"type":"swall","cx":2750,"cy":6950,"w":5500,"h":100,"rot":0},{"type":"swall","cx":3750,"cy":7750,"w":100,"h":1500,"rot":0},{"type":"swall","cx":4650,"cy":8450,"w":1700,"h":100,"rot":0},{"type":"swall","cx":5550,"cy":8450,"w":100,"h":1500,"rot":0},{"type":"door2","cx":5550,"cy":7350,"w":700,"h":100,"rot":90},{"type":"swall","cx":6050,"cy":7050,"w":900,"h":100,"rot":0},{"type":"swall","cx":6500,"cy":7885,"w":100,"h":1570,"rot":0},{"type":"pillar","cx":250,"cy":4750,"w":500,"h":500,"rot":0},{"type":"storage","cx":4650,"cy":7700,"w":1700,"h":1400,"rot":0},{"type":"sink1","cx":4850,"cy":8100,"w":600,"h":600,"rot":0},{"type":"rect","cx":6025,"cy":8750,"w":850,"h":660,"rot":0,"hgt":1700},{"type":"door","cx":80,"cy":6100,"w":1200,"h":160,"rot":90},{"type":"door2","cx":465,"cy":6950,"w":750,"h":100,"rot":180},{"type":"door2","cx":5900,"cy":6970,"w":800,"h":120,"rot":0},{"type":"pillar","cx":6550,"cy":4750,"w":800,"h":500,"rot":0},{"type":"pillar","cx":6675,"cy":8935,"w":450,"h":530,"rot":0},{"type":"pillar","cx":13110,"cy":4750,"w":720,"h":500,"rot":0},{"type":"pillar","cx":13110,"cy":8935,"w":720,"h":530,"rot":0},{"type":"dart","cx":7320,"cy":7040,"w":650,"h":3760,"rot":180},{"type":"dart","cx":8570,"cy":7040,"w":650,"h":3760,"rot":180},{"type":"dart","cx":9820,"cy":7040,"w":650,"h":3760,"rot":180},{"type":"round0","cx":7945,"cy":5770,"w":400,"h":400,"rot":0},{"type":"round0","cx":9195,"cy":5770,"w":400,"h":400,"rot":0},{"type":"t4","cx":11400,"cy":6600,"w":900,"h":600,"rot":90},{"type":"t6","cx":11400,"cy":8170,"w":1350,"h":600,"rot":90},{"type":"swall","cx":12900,"cy":2150,"w":100,"h":3000,"rot":0},{"type":"swall","cx":12900,"cy":4475,"w":100,"h":50,"rot":0},{"type":"door2","cx":12925,"cy":4050,"w":800,"h":150,"rot":90},{"type":"swall","cx":16700,"cy":250,"w":2400,"h":100,"rot":0},{"type":"swall","cx":18400,"cy":450,"w":800,"h":100,"rot":0},{"type":"swall","cx":15450,"cy":150,"w":100,"h":300,"rot":0},{"type":"swall","cx":17950,"cy":350,"w":100,"h":300,"rot":0},{"type":"swall","cx":20700,"cy":750,"w":2400,"h":100,"rot":0},{"type":"swall","cx":20710,"cy":4050,"w":2380,"h":100,"rot":0},{"type":"swall","cx":19450,"cy":4245,"w":100,"h":290,"rot":0},{"type":"pillar","cx":13175,"cy":325,"w":650,"h":650,"rot":0},{"type":"pillar","cx":19150,"cy":710,"w":700,"h":620,"rot":0},{"type":"pillar","cx":19150,"cy":4690,"w":700,"h":600,"rot":0},{"type":"pillar","cx":19150,"cy":8935,"w":700,"h":530,"rot":0},{"type":"dart","cx":15150,"cy":1130,"w":650,"h":3760,"rot":270},{"type":"dart","cx":15150,"cy":2480,"w":650,"h":3760,"rot":270},{"type":"dart","cx":15150,"cy":3830,"w":650,"h":3760,"rot":270},{"type":"round0","cx":16570,"cy":1805,"w":400,"h":400,"rot":0},{"type":"round0","cx":16570,"cy":3155,"w":400,"h":400,"rot":0},{"type":"counter","cx":17925,"cy":700,"w":1750,"h":360,"rot":0,"seatCount":4},{"type":"counter","cx":19200,"cy":1660,"w":1270,"h":350,"rot":90,"seatCount":2,"seatShift":210},{"type":"counter","cx":19200,"cy":3770,"w":1200,"h":350,"rot":90,"seatCount":2},{"type":"t4","cx":17900,"cy":3460,"w":900,"h":600,"rot":0},{"type":"swall","cx":19460,"cy":1680,"w":120,"h":1320,"rot":0},{"type":"swall","cx":19460,"cy":3620,"w":120,"h":960,"rot":0},{"type":"door2","cx":19460,"cy":2740,"w":800,"h":120,"rot":90},{"type":"wc","cx":20700,"cy":1350,"w":1100,"h":2200,"rot":90},{"type":"wc","cx":21150,"cy":2950,"w":1300,"h":2100,"rot":0},{"type":"door2","cx":20000,"cy":1900,"w":710,"h":100,"rot":0},{"type":"door2","cx":20500,"cy":2550,"w":710,"h":100,"rot":90},{"type":"sink1","cx":19975,"cy":3565,"w":750,"h":730,"rot":0},{"type":"t4","cx":15340,"cy":5175,"w":900,"h":600,"rot":90},{"type":"t4","cx":17540,"cy":5175,"w":900,"h":600,"rot":90},{"type":"rect","cx":13125,"cy":5200,"w":450,"h":300,"rot":0,"hgt":1200},{"type":"rect","cx":13660,"cy":4755,"w":320,"h":390,"rot":0,"hgt":1200},{"type":"counter","cx":15575,"cy":6830,"w":5600,"h":400,"rot":180,"seatCount":11},{"type":"counter0","cx":12975,"cy":7330,"w":600,"h":400,"rot":90},{"type":"work","cx":13850,"cy":7330,"w":1350,"h":600,"rot":0},{"type":"fridge2","cx":15125,"cy":7330,"w":1200,"h":600,"rot":0},{"type":"sink1","cx":15950,"cy":7330,"w":450,"h":600,"rot":0},{"type":"ice","cx":16675,"cy":7330,"w":1000,"h":600,"rot":0},{"type":"sink2","cx":17775,"cy":7330,"w":1200,"h":600,"rot":0},{"type":"kitchen","cx":15975,"cy":8055,"w":5600,"h":850,"rot":0},{"type":"freezer","cx":13787,"cy":8780,"w":574,"h":600,"rot":0,"hgt":845},{"type":"work","cx":15025,"cy":8780,"w":1800,"h":600,"rot":0},{"type":"fridge","cx":16825,"cy":8780,"w":1800,"h":600,"rot":0},{"type":"cookStation","cx":18325,"cy":8855,"w":900,"h":450,"rot":0},{"type":"door2","cx":18775,"cy":6960,"w":800,"h":120,"rot":0},{"type":"door2","cx":13075,"cy":8030,"w":760,"h":100,"rot":90},{"type":"swall","rot":0,"cx":9850,"cy":4550,"w":5800,"h":100},{"type":"swall","rot":0,"cx":19450,"cy":6830,"w":100,"h":3680}],"source":"改修図・厨房設備図（2018年11月）／ 2026年1月の防災用平面図と照合","notes":"斜めの外壁は段状に近似し、天井高は客席の2.56mを採用。奥の客席は椅子記号が11脚で、席数表記の12席を優先しました。ダーツレーンは図面の約3.6mを3.76mで表示。"},{"key":"koenji","name":"高円寺店","style":"as-koenji","room":{"W":19800,"D":9050,"ceil":2.8,"aisle":900,"outline":[[0,2320],[1230,2320],[1230,660],[2485,660],[2485,0],[8090,0],[8090,1690],[12760,1690],[12760,0],[19800,0],[19800,5500],[9600,5500],[9600,9050],[3790,9050],[3790,6755],[1655,6755],[1655,9050],[0,9050]]},"items":[{"type":"door","cx":8800,"cy":1690,"w":950,"h":120,"rot":0},{"type":"sdoor","cx":1655,"cy":7890,"w":1000,"h":120,"rot":90},{"type":"counter","cx":5690,"cy":2815,"w":5000,"h":650,"rot":0,"seatCount":7},{"type":"sink2","cx":3790,"cy":2190,"w":1200,"h":600,"rot":180},{"type":"ice","cx":4890,"cy":2190,"w":1000,"h":600,"rot":180},{"type":"sink1","cx":5615,"cy":2190,"w":450,"h":600,"rot":180},{"type":"work","cx":6290,"cy":2190,"w":900,"h":600,"rot":180},{"type":"work","cx":6940,"cy":2290,"w":400,"h":400,"rot":180},{"type":"kitchen","cx":5640,"cy":1385,"w":4900,"h":1010,"rot":0},{"type":"cookStation","cx":2785,"cy":730,"w":1200,"h":600,"rot":270},{"type":"fridge","cx":5260,"cy":530,"w":1800,"h":600,"rot":0},{"type":"showcase","cx":6610,"cy":555,"w":900,"h":650,"rot":0},{"type":"freezer2","cx":7347,"cy":512,"w":574,"h":564,"rot":0},{"type":"t4","cx":10220,"cy":2235,"w":900,"h":600,"rot":90},{"type":"t4","cx":12060,"cy":2235,"w":900,"h":600,"rot":90},{"type":"t4","cx":10710,"cy":4890,"w":900,"h":600,"rot":90},{"type":"t4","cx":12545,"cy":4890,"w":900,"h":600,"rot":90},{"type":"t4","cx":14605,"cy":1125,"w":900,"h":600,"rot":0},{"type":"t4","cx":14605,"cy":2815,"w":900,"h":600,"rot":0},{"type":"t4","cx":14605,"cy":4480,"w":900,"h":600,"rot":0},{"type":"dart","cx":17625,"cy":1200,"w":700,"h":3760,"rot":90},{"type":"dart","cx":17625,"cy":2750,"w":700,"h":3760,"rot":90},{"type":"dart","cx":17625,"cy":4300,"w":700,"h":3760,"rot":90},{"type":"dart","cx":8180,"cy":6910,"w":700,"h":3760,"rot":180},{"type":"dart","cx":6630,"cy":6910,"w":700,"h":3760,"rot":180},{"type":"dart","cx":5080,"cy":6910,"w":700,"h":3760,"rot":180},{"type":"storage","cx":1795,"cy":1490,"w":1130,"h":1660,"rot":0},{"type":"swall","cx":2425,"cy":995,"w":120,"h":670,"rot":0},{"type":"swall","cx":2775,"cy":1395,"w":830,"h":130,"rot":0},{"type":"swall","cx":3135,"cy":3558,"w":110,"h":4194,"rot":0},{"type":"swall","cx":8140,"cy":2090,"w":100,"h":800,"rot":0},{"type":"door2","cx":2590,"cy":2375,"w":875,"h":110,"rot":0},{"type":"wc","cx":1105,"cy":3240,"w":1650,"h":1950,"rot":270},{"type":"wc","cx":1105,"cy":4860,"w":1590,"h":1950,"rot":270},{"type":"door2","cx":2025,"cy":2925,"w":875,"h":110,"rot":270},{"type":"door2","cx":2025,"cy":4630,"w":875,"h":110,"rot":270},{"type":"storage","cx":13410,"cy":1070,"w":1300,"h":1240,"rot":0},{"type":"door2","cx":13275,"cy":1640,"w":875,"h":100,"rot":0},{"type":"pillar","cx":4150,"cy":270,"w":400,"h":360,"rot":0},{"type":"pillar","cx":9360,"cy":5250,"w":400,"h":400,"rot":0},{"type":"pillar","cx":13850,"cy":5250,"w":400,"h":400,"rot":0},{"type":"pillar","cx":13850,"cy":270,"w":400,"h":360,"rot":0},{"type":"pillar","cx":19550,"cy":270,"w":360,"h":360,"rot":0},{"type":"pillar","cx":19550,"cy":5250,"w":360,"h":360,"rot":0},{"type":"pillar","cx":4150,"cy":8790,"w":400,"h":370,"rot":0},{"type":"pillar","cx":9350,"cy":8790,"w":370,"h":370,"rot":0},{"type":"pillar","cx":265,"cy":8790,"w":370,"h":370,"rot":0}],"source":"A's高円寺店 改修工事図面 平面図 01（2020年5月27日、1/50）","notes":"カウンター7席と4名卓7卓。階段側を入口、エレベーター側を引き戸にし、天井高は客席の2.8mを採用。休憩室は倉庫、飲料機器は作業台の記号で表示しています。"},{"key":"suidobashi","name":"水道橋店","style":"as-suidobashi","room":{"W":12600,"D":13050,"ceil":3.17,"aisle":900,"outline":[[0,0],[8300,0],[8300,2700],[12200,2700],[12200,5100],[12600,5100],[12600,11050],[11840,11050],[11840,11350],[11340,11350],[11340,11650],[11040,11650],[11040,11950],[10840,11950],[10840,12250],[10710,12250],[10710,12550],[10630,12550],[10630,12850],[10600,12850],[10600,13050],[6500,13050],[6500,12650],[2700,12650],[2700,11450],[0,11450]]},"items":[{"type":"pillar","cx":310,"cy":310,"w":620,"h":620},{"type":"swall","cx":315,"cy":2557.5,"w":630,"h":3875},{"type":"pillar","cx":310,"cy":4845,"w":620,"h":700},{"type":"pillar","cx":6100,"cy":310,"w":700,"h":620},{"type":"swall","cx":7375,"cy":297.5,"w":1850,"h":595},{"type":"pillar","cx":6100,"cy":4845,"w":700,"h":700},{"type":"pillar","cx":8847.5,"cy":3840,"w":2275,"h":2280},{"type":"pillar","cx":11887.5,"cy":4797.5,"w":625,"h":605},{"type":"swall","cx":12237.5,"cy":5147.5,"w":75,"h":95},{"type":"swall","cx":11887.5,"cy":5147.5,"w":625,"h":95},{"type":"swall","cx":10592.5,"cy":4432.5,"w":1215,"h":105},{"type":"swall","cx":10592.5,"cy":4642.5,"w":1215,"h":315},{"type":"door2","cx":11250,"cy":4790,"w":640,"h":100,"rot":90},{"type":"door","cx":11385,"cy":2810,"w":875,"h":180,"rot":0},{"type":"door2","cx":11257.5,"cy":5687.5,"w":875,"h":115,"rot":90},{"type":"wc","cx":11955,"cy":6120,"w":990,"h":1750},{"type":"wc","cx":10775,"cy":7205,"w":1350,"h":1800},{"type":"door2","cx":10742.5,"cy":6245,"w":875,"h":120},{"type":"swall","cx":10865,"cy":8185,"w":1530,"h":160},{"type":"swall","cx":11540,"cy":7552.5,"w":180,"h":1105},{"type":"swall","cx":12095,"cy":7077.5,"w":930,"h":155},{"type":"swall","cx":10470,"cy":11025,"w":160,"h":3650},{"type":"swall","cx":11500,"cy":10972.5,"w":1900,"h":75},{"type":"door2","cx":10470,"cy":8762.5,"w":875,"h":160,"rot":90},{"type":"swall","cx":3097.5,"cy":11372.5,"w":795,"h":125},{"type":"swall","cx":5760,"cy":11372.5,"w":1030,"h":125},{"type":"swall","cx":6220,"cy":11697.5,"w":110,"h":525},{"type":"sdoor","cx":4370,"cy":11372.5,"w":1750,"h":125},{"type":"storage","cx":4192.5,"cy":11980,"w":2985,"h":1090},{"type":"pillar","cx":6160,"cy":12305,"w":950,"h":690},{"type":"t4","cx":1835,"cy":930,"w":900,"h":600,"rot":90},{"type":"t4","cx":1835,"cy":2530,"w":900,"h":600,"rot":90},{"type":"t4","cx":1835,"cy":4130,"w":900,"h":600,"rot":90},{"type":"t4","cx":3785,"cy":1335,"w":900,"h":600},{"type":"t4","cx":3785,"cy":3735,"w":900,"h":600},{"type":"round0","cx":1570,"cy":6040,"w":750,"h":750},{"type":"round0","cx":3800,"cy":6040,"w":750,"h":750},{"type":"counter","cx":5450,"cy":2685,"w":5000,"h":600,"rot":90,"seatCount":7},{"type":"counter","cx":7020,"cy":6785,"w":3740,"h":600,"rot":0,"seatCount":5,"seatGap":205},{"type":"door2","cx":5415,"cy":5840,"w":1290,"h":130,"rot":90},{"type":"door2","cx":8855,"cy":5430,"w":900,"h":90,"rot":90},{"type":"fridge","cx":6050,"cy":1240,"w":1200,"h":600,"rot":270},{"type":"ice","cx":6050,"cy":2340,"w":1000,"h":600,"rot":270},{"type":"sink1","cx":6050,"cy":3065,"w":450,"h":600,"rot":270},{"type":"work","cx":6050,"cy":3890,"w":1200,"h":600,"rot":270},{"type":"freezer","cx":7880,"cy":1000,"w":574,"h":564,"rot":90,"hgt":845},{"type":"cookStation","cx":7865,"cy":1950,"w":1200,"h":600,"rot":90},{"type":"shelf","cx":7485,"cy":3480,"w":1200,"h":450,"rot":90},{"type":"showcase","cx":7485,"cy":4530,"w":900,"h":450,"rot":90,"hgt":1880},{"type":"sink2","cx":7265,"cy":6185,"w":1200,"h":600,"rot":180},{"type":"work","cx":8090,"cy":6185,"w":450,"h":600,"rot":180},{"type":"reg","cx":8545,"cy":6185,"w":450,"h":450,"rot":180},{"type":"kitchen","cx":6805,"cy":2557.5,"w":910,"h":3875},{"type":"kitchen","cx":6855,"cy":5190,"w":810,"h":1390},{"type":"kitchen","cx":8035,"cy":5432.5,"w":1550,"h":905},{"type":"dart","cx":710,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":1940,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":3170,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":4400,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":5630,"cy":9380,"w":650,"h":3760,"rot":180},{"type":"dart","cx":6980,"cy":10970,"w":650,"h":3760,"rot":180},{"type":"dart","cx":8210,"cy":10970,"w":650,"h":3760,"rot":180},{"type":"dart","cx":9910,"cy":10970,"w":650,"h":3760,"rot":180},{"type":"sofa","cx":11915,"cy":8590,"w":1000,"h":600,"rot":0,"seatCount":2},{"type":"sofa","cx":11730,"cy":10610,"w":1400,"h":600,"rot":180,"seatCount":3},{"type":"sofa","cx":10790,"cy":10510,"w":480,"h":400,"rot":180,"seatCount":1},{"type":"rect","cx":11730,"cy":9690,"w":1400,"h":700,"rot":0,"seatCount":0,"hgt":630}],"source":"水道橋店 深夜営業 最終図面（2023年2月16日）・カラオケ個室の造作原案","notes":"テーブル20席、カウンター12席、個室は仮に6席。丸卓2台は席数不明のため未算入。天井高は3.17m。右下の曲面を段状に近似し、寸法から算出した面積は約142.9㎡です。図面の面積表は146.05㎡です。"},{"key":"otsuka","name":"大塚店","room":{"W":19350,"D":6700,"ceil":2.7,"outline":[[0,0],[19350,0],[19350,6350],[17600,6350],[17600,4730],[14000,4730],[14000,6700],[0,6700]],"aisle":900},"style":"as-otsuka","source":"大塚ダーツバー 平面図「正面10脚・ポーカー2台」（2026年10月変更資料）","notes":"正面カウンター10席と縦向きのポーカー台2台。別の修正図では1台のため、どちらの案も選べます。天井高は仮に2.7m、ポーカーは1台8席で集計。","items":[{"type":"dart","cx":1900,"cy":1320,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":2670,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":4020,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":5370,"w":650,"h":3760,"rot":270},{"type":"round0","cx":4050,"cy":530,"w":650,"h":650,"rot":0},{"type":"round0","cx":4050,"cy":3340,"w":650,"h":650,"rot":0},{"type":"t4","cx":5840,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":5840,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t6","cx":5850,"cy":5670,"w":1200,"h":600,"rot":90},{"type":"t6","cx":7910,"cy":5670,"w":1500,"h":600,"rot":90},{"type":"pillar","cx":275,"cy":120,"w":550,"h":240,"rot":0},{"type":"pillar","cx":235,"cy":6570,"w":470,"h":260,"rot":0},{"type":"pillar","cx":5860,"cy":125,"w":720,"h":250,"rot":0},{"type":"pillar","cx":5860,"cy":6580,"w":720,"h":240,"rot":0},{"type":"pillar","cx":17465,"cy":100,"w":690,"h":200,"rot":0},{"type":"swall","cx":4815,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"swall","cx":6885,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"shelf","cx":4582.5,"cy":5957.5,"w":345,"h":815,"rot":0},{"type":"door2","cx":0,"cy":4320,"w":720,"h":120,"rot":270},{"type":"counter","cx":11871,"cy":2282.5,"w":5542,"h":565,"rot":0,"seatCount":10,"seatGap":230},{"type":"counter0","cx":14377,"cy":1700,"w":530,"h":600,"rot":0},{"type":"showcase","cx":9642,"cy":325,"w":900,"h":650,"rot":0},{"type":"fridge2","cx":10692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"shelf","cx":11692,"cy":480,"w":800,"h":340,"rot":0},{"type":"fridge2","cx":12692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"work","cx":13592,"cy":425,"w":600,"h":450,"rot":0},{"type":"cookStation","cx":14227,"cy":350,"w":670,"h":600,"rot":0},{"type":"kitchen","cx":11877,"cy":1025,"w":5370,"h":750,"rot":0},{"type":"reg","cx":9842,"cy":1700,"w":1300,"h":600,"rot":180},{"type":"fridge2","cx":10942,"cy":1700,"w":900,"h":600,"rot":180},{"type":"sink1","cx":11617,"cy":1700,"w":450,"h":600,"rot":180},{"type":"ice","cx":12342,"cy":1700,"w":1000,"h":600,"rot":180},{"type":"sink2","cx":13442,"cy":1700,"w":1200,"h":600,"rot":180},{"type":"poker","cx":16240,"cy":1710,"w":2130,"h":1060,"rot":270},{"type":"poker","cx":18240,"cy":1710,"w":2130,"h":1060,"rot":270},{"type":"swall","cx":16435,"cy":3657.5,"w":5830,"h":135,"rot":0},{"type":"swall","cx":9000,"cy":5360,"w":80,"h":2680,"rot":0},{"type":"swall","cx":10380,"cy":4055,"w":2680,"h":70,"rot":0},{"type":"wc","cx":9597.5,"cy":4740,"w":1115,"h":1300,"rot":0},{"type":"door2","cx":10155,"cy":4450,"w":645,"h":100,"rot":90},{"type":"wc","cx":10020,"cy":6080,"w":1960,"h":1240,"rot":0},{"type":"door2","cx":10630,"cy":5430,"w":630,"h":100,"rot":0},{"type":"swall","cx":11040,"cy":5815,"w":80,"h":1770,"rot":0},{"type":"swall","cx":11720,"cy":4980,"w":1280,"h":100,"rot":0},{"type":"swall","cx":13480,"cy":4980,"w":760,"h":100,"rot":0},{"type":"door2","cx":12730,"cy":4980,"w":670,"h":100,"rot":0},{"type":"storage","cx":12415,"cy":5865,"w":2670,"h":1670,"rot":0},{"type":"swall","cx":13870,"cy":5697.5,"w":140,"h":2005,"rot":0},{"type":"door","cx":14520,"cy":4730,"w":970,"h":120,"rot":0},{"type":"swall","cx":17645,"cy":5435,"w":90,"h":1830,"rot":0},{"type":"storage","cx":18520,"cy":5080,"w":1660,"h":2540,"rot":0},{"type":"door2","cx":17645,"cy":4150,"w":710,"h":100,"rot":90}]},{"key":"otsuka-1","name":"大塚店","room":{"W":19350,"D":6700,"ceil":2.7,"outline":[[0,0],[19350,0],[19350,6350],[17600,6350],[17600,4730],[14000,4730],[14000,6700],[0,6700]],"aisle":900},"style":"as-otsuka","source":"営業所平面図（大塚店）修正（2026年10月変更資料）","notes":"カウンター正面7席と側面2席。ポーカー台1台を横向きにした修正図の配置です。天井高は仮に2.7m、ポーカーは8席で集計。","items":[{"type":"dart","cx":1900,"cy":1320,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":2670,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":4020,"w":650,"h":3760,"rot":270},{"type":"dart","cx":1900,"cy":5370,"w":650,"h":3760,"rot":270},{"type":"round0","cx":4050,"cy":530,"w":650,"h":650,"rot":0},{"type":"round0","cx":4050,"cy":3340,"w":650,"h":650,"rot":0},{"type":"t4","cx":5840,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":1340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":5840,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t4","cx":7680,"cy":3340,"w":1000,"h":600,"rot":0},{"type":"t6","cx":5850,"cy":5670,"w":1200,"h":600,"rot":90},{"type":"t6","cx":7910,"cy":5670,"w":1500,"h":600,"rot":90},{"type":"pillar","cx":275,"cy":120,"w":550,"h":240,"rot":0},{"type":"pillar","cx":235,"cy":6570,"w":470,"h":260,"rot":0},{"type":"pillar","cx":5860,"cy":125,"w":720,"h":250,"rot":0},{"type":"pillar","cx":5860,"cy":6580,"w":720,"h":240,"rot":0},{"type":"pillar","cx":17465,"cy":100,"w":690,"h":200,"rot":0},{"type":"swall","cx":4815,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"swall","cx":6885,"cy":5585,"w":70,"h":2230,"rot":0},{"type":"shelf","cx":4582.5,"cy":5957.5,"w":345,"h":815,"rot":0},{"type":"door2","cx":0,"cy":4320,"w":720,"h":120,"rot":270},{"type":"showcase","cx":9642,"cy":325,"w":900,"h":650,"rot":0},{"type":"fridge2","cx":10692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"shelf","cx":11692,"cy":480,"w":800,"h":340,"rot":0},{"type":"fridge2","cx":12692,"cy":350,"w":1200,"h":600,"rot":0},{"type":"work","cx":13592,"cy":425,"w":600,"h":450,"rot":0},{"type":"cookStation","cx":14227,"cy":350,"w":670,"h":600,"rot":0},{"type":"kitchen","cx":11877,"cy":1025,"w":5370,"h":750,"rot":0},{"type":"reg","cx":9842,"cy":1700,"w":1300,"h":600,"rot":180},{"type":"fridge2","cx":10942,"cy":1700,"w":900,"h":600,"rot":180},{"type":"sink1","cx":11617,"cy":1700,"w":450,"h":600,"rot":180},{"type":"ice","cx":12342,"cy":1700,"w":1000,"h":600,"rot":180},{"type":"sink2","cx":13442,"cy":1700,"w":1200,"h":600,"rot":180},{"type":"swall","cx":16435,"cy":3657.5,"w":5830,"h":135,"rot":0},{"type":"swall","cx":9000,"cy":5360,"w":80,"h":2680,"rot":0},{"type":"swall","cx":10380,"cy":4055,"w":2680,"h":70,"rot":0},{"type":"wc","cx":9597.5,"cy":4740,"w":1115,"h":1300,"rot":0},{"type":"door2","cx":10155,"cy":4450,"w":645,"h":100,"rot":90},{"type":"wc","cx":10020,"cy":6080,"w":1960,"h":1240,"rot":0},{"type":"door2","cx":10630,"cy":5430,"w":630,"h":100,"rot":0},{"type":"swall","cx":11040,"cy":5815,"w":80,"h":1770,"rot":0},{"type":"swall","cx":11720,"cy":4980,"w":1280,"h":100,"rot":0},{"type":"swall","cx":13480,"cy":4980,"w":760,"h":100,"rot":0},{"type":"door2","cx":12730,"cy":4980,"w":670,"h":100,"rot":0},{"type":"storage","cx":12415,"cy":5865,"w":2670,"h":1670,"rot":0},{"type":"swall","cx":13870,"cy":5697.5,"w":140,"h":2005,"rot":0},{"type":"door","cx":14520,"cy":4730,"w":970,"h":120,"rot":0},{"type":"swall","cx":17645,"cy":5435,"w":90,"h":1830,"rot":0},{"type":"storage","cx":18520,"cy":5080,"w":1660,"h":2540,"rot":0},{"type":"door2","cx":17645,"cy":4150,"w":710,"h":100,"rot":90},{"type":"counter","cx":11606,"cy":2282.5,"w":5012,"h":565,"rot":0,"seatCount":7,"seatGap":230},{"type":"counter","cx":14377,"cy":1982.5,"w":1165,"h":530,"rot":270,"seatCount":2,"seatGap":230},{"type":"poker","cx":16950,"cy":1470,"w":2130,"h":1060,"rot":0}]}];
 // 図面データは読取専用の原型。プラン保存時にはコピーのみを渡す。
 const venueById=id=>VENUES.find(p=>p.key===id);
 function withKitchenGroup(key,it){
@@ -6001,10 +6190,44 @@ $('venueCreate').onclick=async()=>{
 };
 function noteVenue(){
  const v=venueById(S.room.venue),el=$('venueOrigin');
+ $('updateFoyer').hidden=!previousFoyer();
  el.hidden=!v;
- if(v)el.textContent='作成元　'+v.name+'　／　'+v.source+'\n'+v.notes+'\n面積・席数は編集図からの概算です。収支はシミュレーション用の仮定です。';
+ if(v)el.textContent='作成元　'+v.name+'　／　'+v.source+'\n'+(v.key==='kayabacho'&&!S.items.some(it=>it.doorRole==='foyer')?v.notes.slice(v.notes.indexOf('カウンター8席')):v.notes)+'\n面積・席数は編集図からの概算です。収支はシミュレーション用の仮定です。';
  else el.textContent=''
 }
+// 以前のコピーを開いたときは自動変換しない。元の9点がそのままで、
+// 新しい間仕切りや開口の場所に追設した物がない場合だけ反映ボタンを出す。
+function previousFoyer(){
+ if(S.room.venue!=='kayabacho'||S.room.W!==16350||S.room.D!==8000)return null;
+ const old=[
+  ['pillar',14380,390,760,780],['wc',14475,1625,950,1650],['wc',15670,770,1360,1540],
+  ['swall',14170,2490,340,80],['swall',15140,3170,100,1440],['swall',15315,3850,250,80],
+  ['door2',14715,2490,685,100],['door2',15770,1570,735,100],['door2',15860,3850,735,100]
+ ];
+ const matches=new Set();
+ for(const [type,cx,cy,w,h] of old){
+  const match=S.items.find(i=>i.type===type&&i.cx===cx&&i.cy===cy&&i.w===w&&i.h===h&&!i.rot&&!i.fin&&!i.doorRole&&!i.wcPlan);
+  if(!match)return null;
+  matches.add(match)
+ }
+ const source=venueById('kayabacho');
+ if(JSON.stringify(source.room.outline)!==JSON.stringify(S.room.outline))return null;
+ const revised=source.items.filter(it=>it.cx>14000&&it.cy<3890&&['pillar','swall','wc','door2','sdoor'].includes(it.type));
+ for(const it of S.items){
+  if(matches.has(it))continue;
+  const b=aabb(it);
+  if(b.y1>0&&b.x0<16350&&((b.x1>14000&&b.y0<2570)||(b.x1>15090&&b.y0<3890)))return null
+ }
+ return {matches,revised}
+}
+$('updateFoyer').onclick=()=>{
+ const patch=previousFoyer();
+ if(!patch)return;
+ pushUndo();
+ S.items=S.items.filter(it=>!patch.matches.has(it));
+ for(const it of patch.revised)S.items.push({...it,id:S.idc++});
+ setSel(null);closeSheets();refreshSel();toast('茅場町店のトイレと前室を更新しました。「元に戻す」で取り消せます')
+};
 function setSeatCount(fixed){
  const it=selItems()[0];if(!it||S.sels.length!==1||!['counter','sofa'].includes(it.type))return;
  pushUndo();
