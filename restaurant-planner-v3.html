@@ -600,6 +600,57 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
  #homeVenues .ic-forward{margin:0 6px 0 1px;width:12px}
  .homeSectionHead button{font-size:11px}
 }
+/* 配置後に位置だけを合わせる。図面を広げた時とタッチ端末にも同じ操作を置く。 */
+#alignPanel{margin:13px var(--pad) 0}
+.alignRow{display:grid;grid-template-columns:minmax(0,1fr) 105px;gap:7px}
+#autoAlignB{font-size:13px;min-height:36px;padding:6px 5px;gap:7px}
+#alignReach{font-size:12px;padding:5px 4px;background:#fff;height:100%;cursor:pointer}
+#alignHint{font-size:11.5px;line-height:1.55;margin:6px 0 0;color:#5c7078;overflow-wrap:anywhere}
+#alignHint[data-ready=true]{color:#087469;font-weight:600}
+#autoAlignB[data-ready=false]{background:#eff5f4;border-color:#d4e4e1;color:#416a65}
+#autoAlignB[data-ready=false]:hover{background:#e3efed}
+#matchEndsB{width:100%;min-height:33px;margin-top:7px;justify-content:space-between;flex-wrap:wrap;gap:2px 5px;color:#116958;background:#f0faf6;border:1px solid #beddcf;padding:6px 8px;font-size:12px}
+#matchEndsB b{font-size:11.5px;font-weight:600}
+#matchEndsB:hover{background:#d8f6eb;border-color:#81bead}
+#alignPanel+#kitControls,#alignPanel~#nudgeRow{margin-top:11px}
+#mobileEdit #quickAlign,#rangeAlign{background:#087e71;color:#fff;gap:4px;font-size:12px;min-height:33px}
+#quickAlign .ic{width:16px;height:16px}
+#mobileEdit #quickAlign:hover{background:#07665d}
+#mobileEdit{max-width:calc(100% - 14px)}
+#mobileEdit #mEdit{min-width:0}
+#mobileEdit #mName{display:block;overflow:hidden;text-overflow:ellipsis;max-width:115px}
+#mobileEdit button:not(#mEdit){flex:none}
+#rangeAlign{display:none;pointer-events:auto;color:#10473e;background:#a2edd5;padding:6px 9px}
+#rangeAlign:hover{background:#cdf4e9}
+.wide #mobileEdit:not(.hide){display:flex;top:auto;bottom:45px}
+.wide #rangeAlign{display:inline-flex}
+@media(min-width:951px) and (max-width:1140px){.alignRow{grid-template-columns:minmax(0,1fr) 97px;gap:5px}#alignReach{padding:5px 2px}}
+@media(max-width:950px){
+ #rangeAlign{display:inline-flex}
+ #rangeHelp{gap:8px;padding-left:10px}
+ #mobileEdit{width:max-content}
+ #mobileEdit button{min-height:34px}
+ .wide #mobileEdit:not(.hide){bottom:103px}
+ body[data-mode=plan]:has(#mobileEdit:not(.hide)) #toast{bottom:162px}
+}
+@media(max-width:425px){
+ #mobileEdit button{padding:6px 8px}
+ #mobileEdit #mEdit{gap:4px}
+ #mobileEdit #mName{max-width:65px}
+ #rangeHelp{gap:6px}
+ #rangeAlign,#rangeDone{padding:6px 8px}
+}
+@media(max-width:365px){
+ #mobileEdit #mName{display:none}
+ #mobileEdit button{padding-inline:7px}
+ #mobileEdit #quickAlign{padding-inline:8px}
+ #rangeHelp{gap:5px}
+ #rangeAlign,#rangeDone{padding-inline:6px}
+}
+@media(max-height:510px){
+ .wide #mobileEdit:not(.hide){bottom:50px}
+ body[data-mode=plan]:has(#mobileEdit:not(.hide)) #toast{bottom:102px}
+}
 </style>
 </head>
 <body data-mode="home">
@@ -695,14 +746,24 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
     <div id="shortcuts" class="float toolset"><button id="help" class="icon" title="使い方・ショートカット"><svg aria-hidden="true" class="ic ic-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.05"/></svg></button><i class="divider"></i><button class="icon" id="expand" title="図面を広く表示"><svg aria-hidden="true" class="ic ic-expand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6"/></svg></button></div>
     <div class="float hide" id="bgCtl"><label><input type="checkbox" id="bgV" checked>下絵</label><input type="range" id="bgOp" min="10" max="100" value="55" aria-label="下絵の濃さ"></div>
     <button id="sideOpen" class="float icon" title="プラン概要"><svg aria-hidden="true" class="ic ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg></button>
-    <div id="rangeHelp"><span id="rangeCount" role="status" aria-live="polite">ドラッグで囲む</span><button id="rangeDone" title="選択を残して通常モードに戻る">通常に戻る</button></div>
+    <div id="rangeHelp"><span id="rangeCount" role="status" aria-live="polite">ドラッグで囲む</span><button id="rangeAlign" data-click="autoAlignB" hidden>自動調整</button><button id="rangeDone" title="選択を残して通常モードに戻る">通常に戻る</button></div>
     <div id="statusLine"><span id="helper"><svg aria-hidden="true" class="ic ic-mouse" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10a7 7 0 1 1 14 0v5a7 7 0 1 1-14 0zM12 7v4"/></svg><span id="helperText">什器をドラッグで移動　余白をドラッグで画面移動</span></span><span id="scaleMark"></span></div>
-    <div id="mobileEdit" class="float toolset hide"><button id="mEdit"><svg aria-hidden="true" class="ic ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span id="mName">編集</span></button><button data-click="rotB" title="回転"><svg aria-hidden="true" class="ic ic-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 0 3-6L3 8M3 2v6h6"/></svg></button><button data-click="dupB" title="複製"><svg aria-hidden="true" class="ic ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 16H3V3h13v2"/></svg></button><button data-click="delB" title="削除"><svg aria-hidden="true" class="ic ic-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button><button data-click="deselect" title="選択を解除"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
+    <div id="mobileEdit" class="float toolset hide"><button id="mEdit" aria-label="選択した什器を編集"><svg aria-hidden="true" class="ic ic-sliders" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0"/></svg><span id="mName">編集</span></button><button id="quickAlign" data-click="autoAlignB"><svg aria-hidden="true" class="ic ic-adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M8 6h5M8 12h12M8 18h8M18 2v6m-3-3h6"/></svg>自動調整</button><button data-click="rotB" title="回転"><svg aria-hidden="true" class="ic ic-rotate" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11a9 9 0 1 0 3-6L3 8M3 2v6h6"/></svg></button><button data-click="dupB" title="複製"><svg aria-hidden="true" class="ic ic-copy" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M9 9h12v12H9zM5 16H3V3h13v2"/></svg></button><button data-click="delB" title="削除"><svg aria-hidden="true" class="ic ic-delete" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"/></svg></button><button data-click="deselect" title="選択を解除"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
   </div>
   <aside id="summary" class="panel">
    <div id="selbar" style="display:none">
      <div class="sideTitle"><h2>什器の編集</h2><button id="deselect" class="icon" title="選択を解除"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div>
      <div id="selectionStats"></div><div id="selectedInfo"><div id="selArt"></div><div><b id="selName"></b><span id="selFix"></span><p id="selDims"></p></div></div>
+     <section id="alignPanel" aria-label="位置の自動調整">
+       <div class="alignRow">
+         <button id="autoAlignB" class="btn" aria-describedby="alignHint" aria-keyshortcuts="A" title="近くの壁・什器に位置を合わせる (A)"><svg aria-hidden="true" class="ic ic-adjust" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 3v18M8 6h5M8 12h12M8 18h8M18 2v6m-3-3h6"/></svg>自動調整</button>
+         <select id="alignReach" aria-label="自動調整の最大距離" title="各方向の最大移動距離">
+          <option value="50">50 mm以内</option><option value="100" selected>100 mm以内</option><option value="150">150 mm以内</option><option value="200">200 mm以内</option>
+         </select>
+       </div>
+       <p id="alignHint" aria-live="polite"></p>
+       <button id="matchEndsB" hidden><span>両端を合わせる</span><b id="matchEndsSize"></b></button>
+     </section>
      <div id="kitControls" hidden>
        <div class="kitChoices" role="group" aria-label="移動する什器">
          <button id="wholeKit">セット全体</button><button id="kitBar">カウンターだけ</button><button id="kitBack">背面4点</button>
@@ -828,7 +889,7 @@ body[data-mode=home] #plans [data-click=saveAsB],body[data-mode=home] #connectB{
 
 <div class="form"><label>天井高 <small>m</small><input id="ceil" type="number" min="1" max="15" step=".01"></label><label>客単価 <small>円</small><input id="price" type="number" min="0" max="1000000"></label><label>回転数 <small>回 / 日</small><input id="turns" type="number" min="0" max="100" step=".01"></label></div>
 <div id="pdfWarn" role="alert"></div></div><div class="dialogFoot"><button class="btn ghost" data-dismiss>キャンセル</button><button id="n2" class="btn">作成する</button></div></dialog>
-<dialog id="guide"><div class="dialogHead"><h2>使い方とショートカット</h2><button class="icon" data-dismiss title="閉じる"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="content"><h3>ホームから開く</h3><p>「編集を再開」で前回の平面図に戻れます。他の案は「最近のプラン」や「プラン一覧」から開けます。編集画面左上の家のボタンで、保存してホームに戻ります。</p><h3>プランを始める</h3><p>左上のプラン名から新規作成や複製ができます。PDFや画像は「図面を読み込む」で縮尺と範囲を指定します。旧版のプランは旧版で書き出したJSONを開いてください。</p><h3>既存店舗から作る</h3><p>「既存店舗」で店舗を選び、「コピーを作成」を押します。大塚店はポーカー台の数で2案を切り替えられます。図面の出典と仮置きの箇所は「プラン詳細」でも確認できます。3D画面の店舗名は、内装の色や素材を変更するボタンです。</p><h3>厨房を動かす</h3><p>厨房内の機器を選び、「セット全体」「カウンターだけ」「背面」で動かす範囲を選びます。1点だけ動かすときは、動かしたい什器をクリックしてからドラッグします。カウンターとソファは席数を直接入力できます。</p><h3>平面図を編集する</h3><p>什器をクリックすると表示範囲の中央に追加します。既存店では近くの空き位置を優先します。直接ドラッグして配置することもできます。什器を選んだ後、中心位置や仕上げを編集できます。位置の原点は左上です。</p><h3>範囲選択とまとめて移動</h3><p>「範囲選択」を押して、選びたい什器をドラッグで囲みます。枠の中に中心が入った什器を選択します。囲み直すと選択が入れ替わり、Shiftを押しながら囲むと追加できます。</p><p>「通常」か「通常に戻る」を押すと、選んだ什器をまとめてドラッグできます。余白のドラッグは画面移動、余白のクリックは選択解除です。Bキーでもモードを切り替えられます。</p><h3>茅場町セット</h3><p>セット内の什器を選ぶと、編集欄で全体・カウンター・背面4点を選び直せます。「背面を揃える」はカウンター内通路を基準に、背面4点の位置と向きを揃えます。微調整は1〜100mmの移動量を選んで矢印を押します。</p>
+<dialog id="guide"><div class="dialogHead"><h2>使い方とショートカット</h2><button class="icon" data-dismiss title="閉じる"><svg aria-hidden="true" class="ic ic-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 5l14 14M19 5 5 19"/></svg></button></div><div class="content"><h3>ホームから開く</h3><p>「編集を再開」で前回の平面図に戻れます。他の案は「最近のプラン」や「プラン一覧」から開けます。編集画面左上の家のボタンで、保存してホームに戻ります。</p><h3>プランを始める</h3><p>左上のプラン名から新規作成や複製ができます。PDFや画像は「図面を読み込む」で縮尺と範囲を指定します。旧版のプランは旧版で書き出したJSONを開いてください。</p><h3>既存店舗から作る</h3><p>「既存店舗」で店舗を選び、「コピーを作成」を押します。大塚店はポーカー台の数で2案を切り替えられます。図面の出典と仮置きの箇所は「プラン詳細」でも確認できます。3D画面の店舗名は、内装の色や素材を変更するボタンです。</p><h3>厨房を動かす</h3><p>厨房内の機器を選び、「セット全体」「カウンターだけ」「背面」で動かす範囲を選びます。1点だけ動かすときは、動かしたい什器をクリックしてからドラッグします。カウンターとソファは席数を直接入力できます。</p><h3>平面図を編集する</h3><p>什器をクリックすると表示範囲の中央に追加します。既存店では近くの空き位置を優先します。直接ドラッグして配置することもできます。什器を選んだ後、中心位置や仕上げを編集できます。位置の原点は左上です。</p><h3>配置後の自動調整</h3><p>壁や什器を選んで「自動調整」を押すと、近くの壁や柱、什器に位置を合わせます。動かす距離は横・縦それぞれ最大100 mmで、編集欄で変更できます。複数選択では間隔を保ったまま移動します。ドラッグ中の吸着がオフでも使えます。</p><p>壁の長さを変える必要があるときだけ「両端を合わせる」が表示されます。新しい長さを確認してから押してください。どちらの操作も「元に戻す」で取り消せます。</p><h3>範囲選択とまとめて移動</h3><p>「範囲選択」を押して、選びたい什器をドラッグで囲みます。枠の中に中心が入った什器を選択します。囲み直すと選択が入れ替わり、Shiftを押しながら囲むと追加できます。</p><p>「通常」か「通常に戻る」を押すと、選んだ什器をまとめてドラッグできます。余白のドラッグは画面移動、余白のクリックは選択解除です。Bキーでもモードを切り替えられます。</p><h3>茅場町セット</h3><p>セット内の什器を選ぶと、編集欄で全体・カウンター・背面4点を選び直せます。「背面を揃える」はカウンター内通路を基準に、背面4点の位置と向きを揃えます。微調整は1〜100mmの移動量を選んで矢印を押します。</p>
 <table id="keys"></table><p>スマートフォンでは左上の＋で什器を選択し、選んだ什器の下部メニューから寸法を変更できます。2本指で拡大・縮小できます。</p><p class="hint">DartPlan v3.1　店舗レイアウトプランナー</p></div></dialog>
 <div id="toast" role="status"></div><div id="proposal"></div>
 <script>
@@ -1280,7 +1341,7 @@ function setTab(t){tab=t;$('pdfWarn').textContent='';
   $('paneNum').classList.toggle('hide',t!=='num');$('panePdf').classList.toggle('hide',t!=='pdf');
 }
 
-const IC={"house":"<svg aria-hidden=\"true\" class=\"ic ic-house\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10l9-7 9 7v11h-6v-7H9v7H3z\"/></svg>","clock":"<svg aria-hidden=\"true\" class=\"ic ic-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2\"/></svg>","arrow":"<svg aria-hidden=\"true\" class=\"ic ic-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>","shop":"<svg aria-hidden=\"true\" class=\"ic ic-shop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10v11h16V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0zM9 21v-6h6v6\"/></svg>","range":"<svg aria-hidden=\"true\" class=\"ic ic-range\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8V4a1 1 0 0 1 1-1h4m3 0h2m3 0h4a1 1 0 0 1 1 1v4M3 11v2m18-2v2M3 16v4a1 1 0 0 0 1 1h4m3 0h2m3 0h4a1 1 0 0 0 1-1v-4M9 12l2 2 4-4\"/></svg>","down":"<svg aria-hidden=\"true\" class=\"ic ic-down\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg>","forward":"<svg aria-hidden=\"true\" class=\"ic ic-forward\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>","ne":"<svg aria-hidden=\"true\" class=\"ic ic-ne\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19L18 6M6 6h12v12\"/></svg>","plan":"<svg aria-hidden=\"true\" class=\"ic ic-plan\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3z M11 3v7h10M3 14h8v7\"/></svg>","box":"<svg aria-hidden=\"true\" class=\"ic ic-box\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10 M7.5 4.5l9 5\"/></svg>","list":"<svg aria-hidden=\"true\" class=\"ic ic-list\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h12M9 12h12M9 18h12M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2\"/></svg>","chart":"<svg aria-hidden=\"true\" class=\"ic ic-chart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V9M10 20V4M16 20v-7M22 20H2\"/></svg>","checkCircle":"<svg aria-hidden=\"true\" class=\"ic ic-checkCircle\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7.5 12l3 3 6-6\"/></svg>","check":"<svg aria-hidden=\"true\" class=\"ic ic-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12l5 5L20 6\"/></svg>","compare":"<svg aria-hidden=\"true\" class=\"ic ic-compare\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h6v14H3zM15 5h6v14h-6zM12 2v20\"/></svg>","export":"<svg aria-hidden=\"true\" class=\"ic ic-export\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4\"/></svg>","sidebar":"<svg aria-hidden=\"true\" class=\"ic ic-sidebar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2M9 3v18\"/></svg>","search":"<svg aria-hidden=\"true\" class=\"ic ic-search\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 10A7.5 7.5 0 1 1 3 10a7.5 7.5 0 1 1 15 0M16 16l5 5\"/></svg>","filePlus":"<svg aria-hidden=\"true\" class=\"ic ic-filePlus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 2h9l5 5v15H5zM14 2v6h5M9 14h6m-3-3v6\"/></svg>","plus":"<svg aria-hidden=\"true\" class=\"ic ic-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg>","minus":"<svg aria-hidden=\"true\" class=\"ic ic-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/></svg>","x":"<svg aria-hidden=\"true\" class=\"ic ic-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5l14 14M19 5 5 19\"/></svg>","pointer":"<svg aria-hidden=\"true\" class=\"ic ic-pointer\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3l17 8-8 2-3 8z\"/></svg>","hand":"<svg aria-hidden=\"true\" class=\"ic ic-hand\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 12V6a1.7 1.7 0 1 1 3.4 0v5-7a1.7 1.7 0 1 1 3.4 0v7-5a1.7 1.7 0 1 1 3.4 0v6-3a1.7 1.7 0 1 1 3.4 0v6a7.5 7.5 0 0 1-7.5 7.5q-4 0-6.5-3.5L2 12.8q.8-3 3-1.1L7 14z\"/></svg>","ruler":"<svg aria-hidden=\"true\" class=\"ic ic-ruler\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 16L16 2l6 6L8 22zM6 12l3 3m1-7 2 2m2-6 3 3\"/></svg>","undo":"<svg aria-hidden=\"true\" class=\"ic ic-undo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10h10a6 6 0 0 1 0 12H8M10 4l-6 6 6 6\"/></svg>","redo":"<svg aria-hidden=\"true\" class=\"ic ic-redo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 10H10a6 6 0 0 0 0 12h6M14 4l6 6-6 6\"/></svg>","grid":"<svg aria-hidden=\"true\" class=\"ic ic-grid\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18\"/></svg>","magnet":"<svg aria-hidden=\"true\" class=\"ic ic-magnet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3h5v11a3 3 0 0 0 6 0V3h5v11a8 8 0 0 1-16 0z M4 8h5m6 0h5\"/></svg>","fit":"<svg aria-hidden=\"true\" class=\"ic ic-fit\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8z\"/></svg>","expand":"<svg aria-hidden=\"true\" class=\"ic ic-expand\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6\"/></svg>","help":"<svg aria-hidden=\"true\" class=\"ic ic-help\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.05\"/></svg>","sliders":"<svg aria-hidden=\"true\" class=\"ic ic-sliders\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0\"/></svg>","mouse":"<svg aria-hidden=\"true\" class=\"ic ic-mouse\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 10a7 7 0 1 1 14 0v5a7 7 0 1 1-14 0zM12 7v4\"/></svg>","rotate":"<svg aria-hidden=\"true\" class=\"ic ic-rotate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11a9 9 0 1 0 3-6L3 8M3 2v6h6\"/></svg>","copy":"<svg aria-hidden=\"true\" class=\"ic ic-copy\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 9h12v12H9zM5 16H3V3h13v2\"/></svg>","delete":"<svg aria-hidden=\"true\" class=\"ic ic-delete\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7\"/></svg>","square":"<svg aria-hidden=\"true\" class=\"ic ic-square\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4h18v16H3zM7 4v4m4-4v2m4-2v4\"/></svg>","area":"<svg aria-hidden=\"true\" class=\"ic ic-area\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M8 16l8-8m-6 0h6v6\"/></svg>","users":"<svg aria-hidden=\"true\" class=\"ic ic-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 20q0-6 8-6t8 6M17 4q6 4 0 8m2 3q3 1 3 5\"/></svg>","dart":"<svg aria-hidden=\"true\" class=\"ic ic-dart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0\"/></svg>","yen":"<svg aria-hidden=\"true\" class=\"ic ic-yen\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3l7 10 7-10M12 13v8M5 12h14M5 16h14\"/></svg>","folder":"<svg aria-hidden=\"true\" class=\"ic ic-folder\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h6l2 2h10v13H3zM4 11h16\"/></svg>","open":"<svg aria-hidden=\"true\" class=\"ic ic-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 15V5h6l3 3h9v2M3 20l3-8h16l-3 8z\"/></svg>","edit":"<svg aria-hidden=\"true\" class=\"ic ic-edit\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4\"/></svg>","save":"<svg aria-hidden=\"true\" class=\"ic ic-save\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h14l4 4v14H3z M7 3v6h9V3M7 21v-8h10v8\"/></svg>","image":"<svg aria-hidden=\"true\" class=\"ic ic-image\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3zM3 18l5-6 4 4 4-6 5 6M9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0\"/></svg>","print":"<svg aria-hidden=\"true\" class=\"ic ic-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8V3h12v5M6 17H2V9h20v8h-4M6 14h12v7H6z\"/></svg>","link":"<svg aria-hidden=\"true\" class=\"ic ic-link\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 7l3-3a5 5 0 0 1 7 7l-4 4M8 9l-4 4a5 5 0 0 0 7 7l3-3M8 16l8-8\"/></svg>","warn":"<svg aria-hidden=\"true\" class=\"ic ic-warn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3L2 21h20zM12 10v4m0 3v.1\"/></svg>"};
+const IC={"adjust":"<svg aria-hidden=\"true\" class=\"ic ic-adjust\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3v18M8 6h5M8 12h12M8 18h8M18 2v6m-3-3h6\"/></svg>","house":"<svg aria-hidden=\"true\" class=\"ic ic-house\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 10l9-7 9 7v11h-6v-7H9v7H3z\"/></svg>","clock":"<svg aria-hidden=\"true\" class=\"ic ic-clock\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 7v5l3 2\"/></svg>","arrow":"<svg aria-hidden=\"true\" class=\"ic ic-arrow\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12h16m-7-7 7 7-7 7\"/></svg>","shop":"<svg aria-hidden=\"true\" class=\"ic ic-shop\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10v11h16V10M2 9l2-6h16l2 6a2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0 2.5 2.5 0 0 1-5 0zM9 21v-6h6v6\"/></svg>","range":"<svg aria-hidden=\"true\" class=\"ic ic-range\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 8V4a1 1 0 0 1 1-1h4m3 0h2m3 0h4a1 1 0 0 1 1 1v4M3 11v2m18-2v2M3 16v4a1 1 0 0 0 1 1h4m3 0h2m3 0h4a1 1 0 0 0 1-1v-4M9 12l2 2 4-4\"/></svg>","down":"<svg aria-hidden=\"true\" class=\"ic ic-down\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 9l6 6 6-6\"/></svg>","forward":"<svg aria-hidden=\"true\" class=\"ic ic-forward\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6l6 6-6 6\"/></svg>","ne":"<svg aria-hidden=\"true\" class=\"ic ic-ne\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 19L18 6M6 6h12v12\"/></svg>","plan":"<svg aria-hidden=\"true\" class=\"ic ic-plan\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3z M11 3v7h10M3 14h8v7\"/></svg>","box":"<svg aria-hidden=\"true\" class=\"ic ic-box\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 2L3 7v10l9 5 9-5V7z M3 7l9 5 9-5M12 12v10 M7.5 4.5l9 5\"/></svg>","list":"<svg aria-hidden=\"true\" class=\"ic ic-list\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 6h12M9 12h12M9 18h12M3 5l1 1 2-2M3 11l1 1 2-2M3 17l1 1 2-2\"/></svg>","chart":"<svg aria-hidden=\"true\" class=\"ic ic-chart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 20V9M10 20V4M16 20v-7M22 20H2\"/></svg>","checkCircle":"<svg aria-hidden=\"true\" class=\"ic ic-checkCircle\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M7.5 12l3 3 6-6\"/></svg>","check":"<svg aria-hidden=\"true\" class=\"ic ic-check\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 12l5 5L20 6\"/></svg>","compare":"<svg aria-hidden=\"true\" class=\"ic ic-compare\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h6v14H3zM15 5h6v14h-6zM12 2v20\"/></svg>","export":"<svg aria-hidden=\"true\" class=\"ic ic-export\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3v12m-5-5 5 5 5-5M4 15v4a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-4\"/></svg>","sidebar":"<svg aria-hidden=\"true\" class=\"ic ic-sidebar\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3h16q1 0 1 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 1-2M9 3v18\"/></svg>","search":"<svg aria-hidden=\"true\" class=\"ic ic-search\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M18 10A7.5 7.5 0 1 1 3 10a7.5 7.5 0 1 1 15 0M16 16l5 5\"/></svg>","filePlus":"<svg aria-hidden=\"true\" class=\"ic ic-filePlus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 2h9l5 5v15H5zM14 2v6h5M9 14h6m-3-3v6\"/></svg>","plus":"<svg aria-hidden=\"true\" class=\"ic ic-plus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14M12 5v14\"/></svg>","minus":"<svg aria-hidden=\"true\" class=\"ic ic-minus\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 12h14\"/></svg>","x":"<svg aria-hidden=\"true\" class=\"ic ic-x\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 5l14 14M19 5 5 19\"/></svg>","pointer":"<svg aria-hidden=\"true\" class=\"ic ic-pointer\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3l17 8-8 2-3 8z\"/></svg>","hand":"<svg aria-hidden=\"true\" class=\"ic ic-hand\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M7 12V6a1.7 1.7 0 1 1 3.4 0v5-7a1.7 1.7 0 1 1 3.4 0v7-5a1.7 1.7 0 1 1 3.4 0v6-3a1.7 1.7 0 1 1 3.4 0v6a7.5 7.5 0 0 1-7.5 7.5q-4 0-6.5-3.5L2 12.8q.8-3 3-1.1L7 14z\"/></svg>","ruler":"<svg aria-hidden=\"true\" class=\"ic ic-ruler\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M2 16L16 2l6 6L8 22zM6 12l3 3m1-7 2 2m2-6 3 3\"/></svg>","undo":"<svg aria-hidden=\"true\" class=\"ic ic-undo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10h10a6 6 0 0 1 0 12H8M10 4l-6 6 6 6\"/></svg>","redo":"<svg aria-hidden=\"true\" class=\"ic ic-redo\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 10H10a6 6 0 0 0 0 12h6M14 4l6 6-6 6\"/></svg>","grid":"<svg aria-hidden=\"true\" class=\"ic ic-grid\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3zM9 3v18M15 3v18M3 9h18M3 15h18\"/></svg>","magnet":"<svg aria-hidden=\"true\" class=\"ic ic-magnet\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 3h5v11a3 3 0 0 0 6 0V3h5v11a8 8 0 0 1-16 0z M4 8h5m6 0h5\"/></svg>","fit":"<svg aria-hidden=\"true\" class=\"ic ic-fit\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M8 3H3v5m13-5h5v5M3 16v5h5m13-5v5h-5M8 8h8v8H8z\"/></svg>","expand":"<svg aria-hidden=\"true\" class=\"ic ic-expand\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6\"/></svg>","help":"<svg aria-hidden=\"true\" class=\"ic ic-help\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M9 9a3 3 0 1 1 5 2q-2 1-2 3m0 3v.05\"/></svg>","sliders":"<svg aria-hidden=\"true\" class=\"ic ic-sliders\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h4m4 0h10M3 18h10m4 0h4M11 6a2 2 0 1 1-4 0 2 2 0 0 1 4 0m6 12a2 2 0 1 1-4 0 2 2 0 0 1 4 0\"/></svg>","mouse":"<svg aria-hidden=\"true\" class=\"ic ic-mouse\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 10a7 7 0 1 1 14 0v5a7 7 0 1 1-14 0zM12 7v4\"/></svg>","rotate":"<svg aria-hidden=\"true\" class=\"ic ic-rotate\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 11a9 9 0 1 0 3-6L3 8M3 2v6h6\"/></svg>","copy":"<svg aria-hidden=\"true\" class=\"ic ic-copy\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M9 9h12v12H9zM5 16H3V3h13v2\"/></svg>","delete":"<svg aria-hidden=\"true\" class=\"ic ic-delete\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7\"/></svg>","square":"<svg aria-hidden=\"true\" class=\"ic ic-square\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 4h18v16H3zM7 4v4m4-4v2m4-2v4\"/></svg>","area":"<svg aria-hidden=\"true\" class=\"ic ic-area\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 10V4h6m4 0h6v6m0 4v6h-6m-4 0H4v-6M8 16l8-8m-6 0h6v6\"/></svg>","users":"<svg aria-hidden=\"true\" class=\"ic ic-users\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0M2 20q0-6 8-6t8 6M17 4q6 4 0 8m2 3q3 1 3 5\"/></svg>","dart":"<svg aria-hidden=\"true\" class=\"ic ic-dart\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0M18 12a6 6 0 1 1-12 0 6 6 0 0 1 12 0M13 12a1 1 0 1 1-2 0 1 1 0 1 1 2 0\"/></svg>","yen":"<svg aria-hidden=\"true\" class=\"ic ic-yen\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M5 3l7 10 7-10M12 13v8M5 12h14M5 16h14\"/></svg>","folder":"<svg aria-hidden=\"true\" class=\"ic ic-folder\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 5h6l2 2h10v13H3zM4 11h16\"/></svg>","open":"<svg aria-hidden=\"true\" class=\"ic ic-open\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 15V5h6l3 3h9v2M3 20l3-8h16l-3 8z\"/></svg>","edit":"<svg aria-hidden=\"true\" class=\"ic ic-edit\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M4 16L17 3l4 4L8 20l-5 1zM14 6l4 4\"/></svg>","save":"<svg aria-hidden=\"true\" class=\"ic ic-save\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h14l4 4v14H3z M7 3v6h9V3M7 21v-8h10v8\"/></svg>","image":"<svg aria-hidden=\"true\" class=\"ic ic-image\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M3 3h18v18H3zM3 18l5-6 4 4 4-6 5 6M9 8a1 1 0 1 1-2 0 1 1 0 0 1 2 0\"/></svg>","print":"<svg aria-hidden=\"true\" class=\"ic ic-print\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M6 8V3h12v5M6 17H2V9h20v8h-4M6 14h12v7H6z\"/></svg>","link":"<svg aria-hidden=\"true\" class=\"ic ic-link\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M10 7l3-3a5 5 0 0 1 7 7l-4 4M8 9l-4 4a5 5 0 0 0 7 7l3-3M8 16l8-8\"/></svg>","warn":"<svg aria-hidden=\"true\" class=\"ic ic-warn\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M12 3L2 21h20zM12 10v4m0 3v.1\"/></svg>"};
 /* PDF・画像の下絵と実寸設定。編集画面へ進むまでは既存の物件を変更しない。 */
 const calib={img:null,vec:null,pdf:null,job:0,page:1,base:'',fileName:null,
   mmPerPx:null,rect:null,done:false,mode:null,p1:null,p2:null,corner:null,
@@ -2145,6 +2206,7 @@ function renderEd(){
   }
 
  if(!RT){
+  paintAlignment(ctx);
   paintRange(ctx,cw,ch);
   if(rangeMode){
    const text=S.sels.length?S.sels.length+'点を選択中':'ドラッグで囲む';
@@ -3003,6 +3065,7 @@ $('plus').onclick=()=>zoomAt(1.25);$('minus').onclick=()=>zoomAt(.8);$('zoomLeve
 $('redoB').onclick=()=>popUndo(true);$('deselect').onclick=()=>{setSel(null);syncSel();renderEd();closeSheets()};
 for(const k of ['X','Y'])$('sel'+k).onchange=e=>{const it=selItems()[0];if(!it||!e.target.value)return;pushUndo();it['c'+k.toLowerCase()]=clamp(Math.round(+e.target.value*100)/100,-100000,200000);refreshSel()};
 function showSelection(it,multi){
+ syncAutoAlign(it);
  $('countField').hidden=!it||multi||!['counter','sofa'].includes(it.type);
  if(!$('countField').hidden){
   $('manualSeats').value=seatsOf(it);
@@ -3045,6 +3108,7 @@ document.addEventListener('keydown',e=>{
  }
  if(e.code==='Space'){e.preventDefault();spacePan=true}
  if(k==='escape'){setSel(null);tool('select')}
+ if(k==='a'&&!e.altKey&&!e.repeat&&!e.shiftKey&&S.sels.length){e.preventDefault();$('autoAlignB').click();return}
  const id=({v:'selectB',b:'rangeB',h:'handB',g:'gridB',m:'measB',f:'fitB','+':'plus','-':'minus'})[k];if(id)$(id).click();
  if(k==='/'){e.preventDefault();$('catOpen').click();$('search').focus()}
 });
@@ -3080,6 +3144,327 @@ function autoArrange(){
  }
  place('door',width/2,depth-75,Math.min(1100,width-100),150);
  S.items=list
+}
+
+/* 配置後の位置補正。画面の倍率に依存せず、候補の計算中にはプランを変更しない。 */
+const autoFit=(()=>{
+ const EPS=.00001;
+ const tidy=v=>Math.abs(v)<EPS?0:+v.toFixed(6);
+ const wall=it=>it.type==='wall'||it.type==='swall';
+ const door=it=>['door','door2','sdoor'].includes(it.type);
+ const structure=it=>wall(it)||it.type==='pillar'||it.type==='wc';
+ const solid=it=>!CAT[it.type].zone&&!door(it)&&it.type!=='beam';
+ const orthogonal=it=>Math.abs(it.rot/90-Math.round(it.rot/90))<1e-8;
+ const gap=(a,b)=>Math.max(a.lo-b.hi,b.lo-a.hi);
+ const segment=(a,b)=>({lo:Math.min(a,b),hi:Math.max(a,b),mid:(a+b)/2});
+ const project=(x,y,u)=>x*u[0]+y*u[1];
+ const basis=angle=>{const a=angle*Math.PI/180,c=Math.cos(a),s=Math.sin(a);return [[c,s],[-s,c]]};
+ const offset=(axes,d)=>({x:tidy(axes[0][0]*d[0]+axes[1][0]*d[1]),y:tidy(axes[0][1]*d[0]+axes[1][1]*d[1])});
+ function shape(it){
+  const axes=basis(it.rot);
+  const span=u=>(it.w*Math.abs(project(...axes[0],u))+it.h*Math.abs(project(...axes[1],u)))/2;
+  return {it,axes,span,box:aabb(it)}
+ }
+ function coords(s,axes){
+  const a=axes.map(u=>{
+   const mid=project(s.it.cx,s.it.cy,u),r=s.span(u);
+   return {lo:mid-r,hi:mid+r,mid}
+  });
+  const aligned=axes.some(u=>Math.abs(project(...s.axes[0],u))<EPS);
+  // 斜めの面を水平・垂直な面と合わせるときは、外接矩形の辺ではなく接する頂点を見る。
+  function extent(k,side){
+   const cross=a[1-k];
+   if(aligned)return cross;
+   let corner=cross.mid;
+   for(let j=0;j<2;j++){
+    const v=s.axes[j],sign=Math.sign(project(...v,axes[k]))*side;
+    corner+=sign*project(...v,axes[1-k])*(j===0?s.it.w:s.it.h)/2
+   }
+   return segment(corner-EPS*2,corner+EPS*2)
+  }
+  return {it:s.it,a,aligned,extent,long:a[0].hi-a[0].lo>=a[1].hi-a[1].lo?0:1}
+ }
+ function depth(a,b){
+  const dx=a.it.cx-b.it.cx,dy=a.it.cy-b.it.cy;
+  let min=Infinity;
+  for(const u of [...a.axes,...b.axes]){
+   min=Math.min(min,a.span(u)+b.span(u)-Math.abs(project(dx,dy,u)));
+   if(min<=EPS)return 0
+  }
+  return min
+ }
+ function overlapArea(a,b){
+  const x=Math.min(a.x1,b.x1)-Math.max(a.x0,b.x0),y=Math.min(a.y1,b.y1)-Math.max(a.y0,b.y0);
+  return Math.max(0,x)*Math.max(0,y)
+ }
+ function contained(it,room){
+  if(door(it))return true;
+  const b=aabb(it);
+  if(b.x0 < -EPS||b.y0 < -EPS||b.x1>room.W+EPS||b.y1>room.D+EPS)return false;
+  return !room.outline||!outsideFloor(it,room,0)
+ }
+ function proposed(room,items,ids,limit=100){
+  const selection=new Set(ids),moving=[],fixed=[];
+  for(const it of items)(selection.has(it.id)?moving:fixed).push(shape(it));
+  const answer={move:null,ends:null,anchored:false,blocked:false,limit};
+  if(!moving.length)return answer;
+  // 連結する壁は長辺に沿って扱う。縦向きで取り込んだ造作壁も同様。
+  const main=moving[0].it,single=moving.length===1,adjustLength=single&&wall(main);
+  const pairs=moving.map(s=>{
+   const b=s.box,near=[],obstacles=[];
+   for(const t of fixed){
+    const f=t.box,gx=Math.max(f.x0-b.x1,b.x0-f.x1),gy=Math.max(f.y0-b.y1,b.y0-f.y1);
+    if(Math.max(gx,gy)>Math.max(500,limit*2)+EPS)continue;
+    if(!door(t.it)&&(!CAT[t.it.type].zone||t.it.type==='storage')&&(t.it.type!=='beam'||s.it.type==='beam'))near.push(t);
+    if(solid(s.it)&&solid(t.it)&&gx<=limit*2+EPS&&gy<=limit*2+EPS)obstacles.push({t,prior:depth(s,t)})
+   }
+   return {s,near,obstacles}
+  });
+  // 重なりが新しく生じたり、既存の重なりが深くなる候補は使わない。
+  function safe(dx,dy,sizeKey,size){
+   return pairs.every(({s,obstacles})=>{
+    const it={...s.it,cx:s.it.cx+dx,cy:s.it.cy+dy};
+    if(sizeKey)it[sizeKey]=size;
+    if(!contained(it,room))return false;
+    if(!obstacles.length)return true;
+    const after=shape(it);
+    return obstacles.every(({t,prior})=>{
+     const pen=depth(after,t);
+     if(pen<=EPS)return true;
+     if(pen>prior+EPS)return false;
+     if(orthogonal(it)&&orthogonal(t.it))return overlapArea(after.box,t.box)<=overlapArea(s.box,t.box)+EPS;
+     return pen<prior-EPS
+    })
+   })
+  }
+  const edges=floorSegments(room);
+  const area=edges.reduce((v,[[x,y],[u,w]])=>v+x*w-y*u,0);
+  let bestMove=-Infinity,bestEnd=-Infinity;
+  function scan(angle){
+   const axes=basis(angle),options=[new Map(),new Map()],ends=[[],[]];
+   const oblique=angle!==0;
+   const major=coords(moving[0],axes).long;
+   function record(a,k,delta,at,lo,hi,weight,target,kind,side=0,margin=0,requiredCross=null){
+    if(Math.abs(delta)>limit+EPS||hi-lo<EPS)return;
+    const d=tidy(delta),cross=side?a.extent(k,side):a.a[1-k];
+    const from=lo-cross.hi-margin,to=hi-cross.lo+margin;
+    if(from>limit+EPS||to< -limit-EPS)return;
+    const c={d,at,lo,hi,from,to,k,source:a.it,target,weight,kind,axes,requiredCross};
+    const all=options[k];
+    if(!all.has(d))all.set(d,[]);
+    all.get(d).push(c);
+    if(adjustLength&&k===major&&side&&(!target||structure(target)))ends[side>0?1:0].push(c)
+   }
+   function exterior(a){
+    for(const [[x,y],[u,v]] of edges){
+     if(x===u&&y===v)continue;
+     const k=x===u?0:1,p=k===0?x:y;
+     const interior=(k===0?y-v:u-x)*Math.sign(area);
+     const side=interior>0?-1:1,cross=segment(k===0?y:x,k===0?v:u);
+     if(door(a.it)&&k===a.long)continue;
+     const q=door(a.it)?a.a[k].mid:side<0?a.a[k].lo:a.a[k].hi;
+     record(a,k,p-q,p,cross.lo,cross.hi,10,null,'boundary',side)
+    }
+   }
+   function neighbor(a,b){
+    const sa=a.it,sb=b.it;
+    const aligned=a.aligned&&b.aligned;
+    if(!oblique&&!a.aligned&&!b.aligned&&orthogonal({rot:sa.rot-sb.rot}))return;
+    if(door(sa)){
+     if(!aligned||!(wall(sb)||sb.type==='wc')||a.long!==b.long)return;
+     const k=1-a.long,p=b.a[k].mid,q=b.a[a.long];
+     record(a,k,p-a.a[k].mid,p,q.lo,q.hi,11,sb,'door');return
+    }
+    if((wall(sa)||sa.type==='pillar'||sa.type==='beam')&&!structure(sb)&&!['storage','rect','beam'].includes(sb.type))return;
+    if(oblique&&!aligned)return;
+    const parallel=aligned&&wall(sa)&&wall(sb)&&a.long===b.long;
+    const join=parallel&&Math.abs(gap(a.a[a.long],b.a[b.long]))<=limit+EPS&&
+      Math.abs(a.a[1-a.long].mid-b.a[1-a.long].mid)<=limit+EPS;
+    const building=structure(sb);
+    for(const k of [0,1]){
+     const p=a.a[k],q=b.a[k],other=1-k,span=b.a[other];
+     const side=p.mid<q.mid?1:-1,at=side===1?q.lo:q.hi;
+     const delta=at-(side===1?p.hi:p.lo);
+     const crossGap=gap(a.a[other],span);
+     if(join&&k!==a.long){
+      // 細い壁を横に並べず、同じ軸上の継ぎ目として扱う。
+      const along=a.a[other],needed=along.mid<span.mid?span.lo-along.hi:span.hi-along.lo;
+      record(a,k,q.mid-p.mid,q.mid,span.lo,span.hi,11,sb,'line',0,limit+1,needed);
+      if(Math.abs(delta)>EPS)continue
+     }
+     if(crossGap<=limit+EPS){
+      const weight=join?12:wall(sa)&&k===a.long?10:building?9:7;
+      const face=b.extent(k,-side);
+      record(a,k,delta,at,face.lo,face.hi,weight,sb,'face',side)
+     }
+     if(!aligned||join)continue;
+     // 横に並んだ什器の前後や、L字の外側の面を合わせる。遠くの同一座標には引かれない。
+     const near=wall(sa)||wall(sb)?limit:Math.max(350,limit);
+     if(crossGap>near+EPS||crossGap< -limit-EPS)continue;
+     const weight=building?6.5:5;
+     record(a,k,q.lo-p.lo,q.lo,span.lo,span.hi,weight,sb,'edge',0,near+1);
+     record(a,k,q.hi-p.hi,q.hi,span.lo,span.hi,weight,sb,'edge',0,near+1);
+     if(!wall(sa)&&!wall(sb))record(a,k,q.mid-p.mid,q.mid,span.lo,span.hi,4.5,sb,'center',0,near+1)
+    }
+   }
+   for(const {s,near} of pairs){
+    const a=coords(s,axes);
+    if(!oblique)exterior(a);
+    for(const t of near)neighbor(a,coords(t,axes))
+   }
+   function usable(c,cross){return cross>c.from+EPS&&cross<c.to-EPS&&(c.requiredCross===null||Math.abs(cross-c.requiredCross)<EPS)}
+   function quality(c){return c.weight-3.5*Math.abs(c.d)/limit+(c.d===0?20:0)}
+   // 別々の軸の候補を組み合わせ、移動後にも相手の実際の線分上で接するかを確認。
+   const choices=options.map(map=>{
+    const list=[{d:0,contacts:map.get(0)||[]}];
+    const others=[];
+    for(const [d,contacts] of map)if(d)others.push({d,contacts,score:contacts.reduce((v,c)=>Math.max(v,quality(c)),-Infinity)});
+    return list.concat(others.sort((a,b)=>b.score-a.score||Math.abs(a.d)-Math.abs(b.d)||a.d-b.d).slice(0,16))
+   });
+   function support(opt,cross){
+    let best=null;
+    for(const c of opt.contacts)if(usable(c,cross)&&(!best||quality(c)>quality(best)))best=c;
+    return best
+   }
+   let stationary=0;
+   for(const [i,ax] of choices.entries()){
+    const c=support(ax[0],0);
+    if(c){stationary+=quality(c);answer.anchored=true}
+   }
+   let preferredCross=0,frameBest=0;
+   const candidates=[];
+   for(const x of choices[0])for(const y of choices[1]){
+    if(!x.d&&!y.d)continue;
+    const cx=support(x,y.d),cy=support(y,x.d);
+    if(x.d&&!cx||y.d&&!cy)continue;
+    const contacts=[cx,cy].filter(Boolean);
+    const score=contacts.reduce((v,c)=>v+quality(c),0)-stationary;
+    if(score<=EPS)continue;
+    const move=offset(axes,[x.d,y.d]);
+    if(Math.max(Math.abs(move.x),Math.abs(move.y))>limit+EPS)continue;
+    candidates.push({dx:move.x,dy:move.y,contacts,score,cross:major?x.d:y.d})
+   }
+   candidates.sort((a,b)=>b.score-a.score||Math.hypot(a.dx,a.dy)-Math.hypot(b.dx,b.dy));
+   for(const c of candidates){
+    if(!safe(c.dx,c.dy)){answer.blocked=true;continue}
+    preferredCross=c.cross;frameBest=c.score;
+    if(c.score>bestMove){answer.move=c;bestMove=c.score}
+    break
+   }
+   if(!adjustLength||!orthogonal({rot:main.rot-angle})||!ends[0].length||!ends[1].length)return;
+   // 両端の距離を変える操作は、位置補正とは別の明示的な選択にする。
+   const dim=main.w>=main.h?'w':'h',size=main[dim];
+   for(const cross of new Set([preferredCross,0])){
+    const bestSides=ends.map(list=>list.filter(c=>usable(c,cross)).sort((a,b)=>quality(b)-quality(a)).slice(0,5));
+    for(const l of bestSides[0])for(const r of bestSides[1]){
+     const next=tidy(r.at-l.at);
+     if(next<200||next>25000||Math.abs(next-size)<EPS)continue;
+     const delta=(l.d+r.d)/2;
+     const v=offset(axes,major?[cross,delta]:[delta,cross]);
+     if(Math.max(Math.abs(v.x),Math.abs(v.y))>limit+EPS||!safe(v.x,v.y,dim,next))continue;
+     const score=quality(l)+quality(r)+(cross?frameBest*.1:0);
+     if(score>bestEnd){
+      answer.ends={dx:v.x,dy:v.y,sizeKey:dim,size:next,old:size,contacts:[l,r]};
+      bestEnd=score
+     }
+    }
+   }
+  }
+  scan(0);
+  if(single&&!orthogonal(main))scan((main.rot%90+90)%90);
+  return answer
+ }
+ return {proposed}
+})();
+
+let alignPlan=null,alignPreview=null,alignAfter=null,alignClear=0;
+const alignMM=v=>Number(v.toFixed(2)).toLocaleString('ja-JP',{maximumFractionDigits:2});
+function alignDelta(p){
+ return [p.dx?(p.dx<0?'左':'右')+' '+alignMM(Math.abs(p.dx))+' mm':'',p.dy?(p.dy<0?'上':'下')+' '+alignMM(Math.abs(p.dy))+' mm':''].filter(Boolean).join('・')
+}
+function alignDescription(p){
+ const list=p.contacts.filter(c=>c.d!==0).map(c=>c.target?titleOf(c.target.type):'外壁');
+ return [...new Set(list)].join('・')
+}
+function currentAlignment(){
+ return autoFit.proposed(S.room,S.items,S.sels,Number($('alignReach').value)||100)
+}
+function syncAutoAlign(it){
+ const hadOverlay=alignPreview||alignAfter;
+ alignPreview=null;alignAfter=null;clearTimeout(alignClear);
+ if(hadOverlay&&document.body.dataset.mode==='plan')renderEd();
+ $('rangeAlign').hidden=!it;
+ $('matchEndsB').hidden=true;
+ alignPlan=null;
+ if(!it)return;
+ const {move,ends,anchored,blocked,limit}=alignPlan=currentAlignment();
+ const hint=$('alignHint');
+ $('autoAlignB').dataset.ready=hint.dataset.ready=String(!!move);
+ hint.textContent=move?alignDescription(move)+'に合わせる　'+alignDelta(move):ends?'長さを変えると両端が揃います':blocked?'他の物に重なるか、外にはみ出すため移動できません':anchored?'近くの壁・什器に揃っています':limit+' mm以内に調整先がありません';
+ $('quickAlign').title=hint.textContent;
+ if(ends){
+  $('matchEndsB').hidden=false;
+  $('matchEndsSize').textContent=alignMM(ends.old)+' → '+alignMM(ends.size)+' mm';
+  $('matchEndsB').title='長さを'+alignMM(Math.abs(ends.size-ends.old))+' mm'+(ends.size>ends.old?'伸ばす':'縮める')+'（厚みは固定）'
+ }
+}
+function applyAlignment(resize){
+ if(document.body.dataset.mode!=='plan'||marquee||!S.sels.length)return;
+ const plan=currentAlignment(),action=resize?plan.ends:plan.move;
+ if(!action){
+  syncAutoAlign(S.items.find(it=>it.id===S.sel));
+  toast(plan.ends?'長さを変える場合は編集欄の「両端を合わせる」を押してください':$('alignHint').textContent);
+  return
+ }
+ const list=selItems(),{dx,dy,contacts,sizeKey,size}=action;
+ pushUndo();
+ for(const it of list){
+  it.cx=+(it.cx+dx).toFixed(6);it.cy=+(it.cy+dy).toFixed(6);
+  if(sizeKey)it[sizeKey]=size
+ }
+ S.guides=[];flash=null;refreshSel();
+ // 成功時は接点を一時表示。印刷・画像・サムネイルには描かない。
+ alignAfter=contacts;renderEd();clearTimeout(alignClear);
+ alignClear=setTimeout(()=>{if(alignAfter){alignAfter=null;if(document.body.dataset.mode==='plan')renderEd()}},1550);
+ const name=list.length>1?list.length+'点':titleOf(list[0].type);
+ toast(sizeKey?'両端を合わせました　'+alignMM(action.old)+' → '+alignMM(size)+' mm':name+'の位置を調整しました　'+alignDelta(action))
+}
+$('autoAlignB').onclick=()=>applyAlignment(false);
+$('matchEndsB').onclick=()=>applyAlignment(true);
+$('alignReach').onchange=()=>{syncAutoAlign(S.items.find(it=>it.id===S.sel));renderEd()};
+for(const [id,key] of [['autoAlignB','move'],['matchEndsB','ends']]){
+ const b=$(id);
+ const show=()=>{alignPreview=alignPlan?.[key]||null;if(alignPreview)renderEd()};
+ const hide=()=>{if(alignPreview){alignPreview=null;renderEd()}};
+ b.addEventListener('pointerenter',e=>{if(e.pointerType==='mouse')show()});
+ b.addEventListener('pointerleave',hide);
+ b.addEventListener('focus',()=>{if(b.matches(':focus-visible'))show()});
+ b.addEventListener('blur',hide)
+}
+function paintAlignment(ctx){
+ if(!alignPreview&&!alignAfter||marquee||RT||S.guides.length)return;
+ const a=alignPreview,cs=a?a.contacts:alignAfter,scale=dpr();
+ ctx.save();ctx.setTransform(scale,0,0,scale,0,0);
+ if(a){
+  for(const it of selItems()){
+   const p=w2s({x:it.cx+a.dx,y:it.cy+a.dy});
+   const w=(a.sizeKey==='w'?a.size:it.w)*view.z,h=(a.sizeKey==='h'?a.size:it.h)*view.z;
+   ctx.save();ctx.translate(p.x,p.y);ctx.rotate(it.rot*Math.PI/180);
+   ctx.lineWidth=1.7;ctx.setLineDash([5,3]);ctx.strokeStyle='#058475';ctx.fillStyle='#4ed8bd42';
+   ctx.fillRect(-w/2,-h/2,w,h);ctx.strokeRect(-w/2,-h/2,w,h);ctx.restore()
+  }
+ }
+ for(const c of cs){
+  if(!c.d&&a&&!a.sizeKey)continue;
+  const cross=c.axes[1-c.k],u=c.axes[c.k],it=c.source;
+  const x=it.cx+(a?.dx||0),y=it.cy+(a?.dy||0);
+  const at=clamp(x*cross[0]+y*cross[1],c.lo,c.hi);
+  const p=w2s({x:c.at*u[0]+at*cross[0],y:c.at*u[1]+at*cross[1]});
+  ctx.save();ctx.translate(p.x,p.y);ctx.rotate(Math.atan2(cross[1],cross[0]));
+  ctx.beginPath();ctx.moveTo(-22,0);ctx.lineTo(22,0);ctx.strokeStyle='white';ctx.lineWidth=4;ctx.stroke();
+  ctx.strokeStyle='#08786e';ctx.lineWidth=2;ctx.stroke();ctx.beginPath();ctx.arc(0,0,4,0,Math.PI*2);ctx.fillStyle='#08786e';ctx.fill();ctx.strokeStyle='white';ctx.lineWidth=1.5;ctx.stroke();ctx.restore()
+ }
+ ctx.restore()
 }
 
 let rangeMode=false,marquee=null,cancelRangeGesture=()=>{};
@@ -5539,9 +5924,9 @@ function findVenueSpace(x,y,def){
  return opt
 }
 // くぼみをまたぐ長い物も、外周線と本体の交差を見て検出する。
-function outsideFloor(it,room){
+function outsideFloor(it,room,margin=60){
  const {cx,cy}=it,r=it.rot*Math.PI/180,c=Math.cos(r),s=Math.sin(r);
- const w=Math.max(0,it.w/2-60),h=Math.max(0,it.h/2-60);
+ const w=Math.max(0,it.w/2-margin),h=Math.max(0,it.h/2-margin);
  let inside=false;
  for(const [[x,y],[u,v]] of floorSegments(room)){
   if((y>cy)!==(v>cy)&&x>cx)inside=!inside;
@@ -5699,6 +6084,7 @@ document.querySelectorAll('.icon[title],button[title]').forEach(x=>{if(!x.textCo
 let frame;window.addEventListener('resize',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>{closePop();resizeAll();if(calib.img&&$('room').open)sizeCalib()})});
 $('cmpOpenB').onclick=()=>{closeSheets();if(lsIndex().length<2){if(confirm('比較には2案以上必要です。現在のプランを複製して、2案目を作成しますか？'))$('saveAsB').click();return}openCmp()};
 $('bizReset').onclick=()=>{if(!confirm('費用と売上の前提を初期値に戻しますか？'))return;S.biz=Object.fromEntries([...BIZF,...salesFields].map(([k,,,v])=>[k,v]));ensureBiz();syncFields();updateAll()};
+$('keys').insertAdjacentHTML('beforeend','<tr><td>選択中の壁・什器を自動調整</td><td>A</td></tr>');
 const showHome=(()=>{
  const onHome=()=>document.body.dataset.mode==='home';
  const venues=VENUES.filter(v=>v.key!=='otsuka-1');
